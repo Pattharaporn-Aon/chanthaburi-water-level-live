@@ -9,7 +9,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 - [x] Fetch and check three stations
 - [x] Run every hour and keep a history
 - [x] Web page with the latest levels, on your own computer
-- [ ] Put the page online (ask ThaiWater about showing the data first)
+- [x] Web page with the latest levels online: https://pattharaporn-aon.github.io/chanthaburi-water-level-live/site/
+- [ ] Experimental forecast on the online page
 - [x] Experimental 12 h forecast, on your own computer
 - [ ] 24 h forecast (not reliable enough in the tests)
 
