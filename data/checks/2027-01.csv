@@ -1,0 +1,4 @@
+checked_at,station,status,time,level_m,age_minutes,hours_with_data_last_24h,rejected,new_values,revised_values
+2027-01-01 18:53,CHN001,ok,2027-01-01T18:40:00+07:00,-0.02,13,24,0,1079,0
+2027-01-01 18:53,Z13,late,2027-01-01T06:00:00+07:00,8.45,773,1,0,114,0
+2027-01-01 18:53,Z14,late,2027-01-01T06:00:00+07:00,6.26,773,1,1,9,0
