@@ -1,6 +1,6 @@
 # Chanthaburi water level, live data
 
-Fetches recent water levels for Chanthaburi town and two upstream gauges from ThaiWater, as the base for a web page with live levels and, later, experimental forecasts.
+Fetches recent water levels for Chanthaburi town and two upstream gauges from ThaiWater, as the base for a web page with live levels and experimental forecasts.
 
 **This is a research prototype. It is not a flood warning system.**
 
@@ -10,7 +10,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 - [x] Run every hour and keep a history
 - [x] Web page with the latest levels, on your own computer
 - [ ] Put the page online (ask ThaiWater about showing the data first)
-- [ ] Experimental 12 h and 24 h forecasts
+- [x] Experimental 12 h forecast, on your own computer
+- [ ] 24 h forecast (not reliable enough in the tests)
 
 ## Files
 
@@ -18,6 +19,9 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 |---|---|
 | `stations.json` | Station list and the range of plausible levels |
 | `src/fetch.py` | Fetches, checks and stores the levels |
+| `src/forecast.py` | 12 h forecast; needs `numpy` |
+| `model/` | The trained models (numbers only) |
+| `data/forecasts/YYYY-MM.csv` | Every forecast, written once and never changed |
 | `site/` | The web page; it reads `stations.json` and `data/` |
 | `src/serve.py` | Shows the page on your own computer |
 | `.github/workflows/fetch.yml` | Runs the script on GitHub every hour |
@@ -48,6 +52,18 @@ python3 src/serve.py
 ```
 
 If a copy downloaded from GitHub does not open with a double-click, use the command instead. It opens http://127.0.0.1:8770/site/, fetches from ThaiWater every 10 minutes and stops with Control-C. Only your own computer can open this address.
+
+## The 12 h forecast
+
+Gaussian process models trained on 2021 to 2026, without the Tha Chalaep tide record or ERA5-Land. Errors are root mean square errors in 2025 and 2026 of models trained on earlier years.
+
+| Model | Used when | Error |
+|---|---|---|
+| `wet_gauges` | May to October, both gauges read within 3 h | 0.15 m |
+| `wet_town` | May to October otherwise, or when the town level is above the dry-season range | 0.18 m |
+| `dry_town` | November to April | 0.11 m |
+
+The test years hold only one flood above bank level, so no warning threshold has been set. Without `numpy` the page still shows the measured levels.
 
 ## Data source
 
