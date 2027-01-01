@@ -1,4 +1,4 @@
-"""Show the page on this computer only: fetch from ThaiWater now and every 10 minutes, and serve it at 127.0.0.1."""
+"""Show the page on this computer only: fetch from ThaiWater and forecast now and every 10 minutes, and serve it at 127.0.0.1."""
 import os
 import subprocess
 import sys
@@ -45,7 +45,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def keep_fetching(stop):
     while True:
-        subprocess.run([sys.executable, str(ROOT / "src" / "fetch.py")])
+        for script in ("fetch.py", "forecast.py"):   # the page still works if the forecast fails
+            subprocess.run([sys.executable, str(ROOT / "src" / script)])
         if stop.wait(600):
             return
 
