@@ -1,19 +1,31 @@
 name: Fetch water levels
 
-# Manual runs only for now. To run every hour, add under "on":
-#   schedule:
-#     - cron: "20 * * * *"
 on:
+  schedule:
+    - cron: "17 * * * *"   # every hour; GitHub may start late or skip a run
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: fetch
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Fetch and check the three stations
+      - uses: actions/checkout@v5
+      - name: Fetch, check and store the levels
         run: python3 src/fetch.py
+      - name: Save to the repository
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Water levels $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+          git pull -q --rebase
+          git push -q
