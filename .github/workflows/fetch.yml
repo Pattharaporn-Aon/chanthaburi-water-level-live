@@ -1,0 +1,19 @@
+name: Fetch water levels
+
+# Manual runs only for now. To run every hour, add under "on":
+#   schedule:
+#     - cron: "20 * * * *"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and check the three stations
+        run: python3 src/fetch.py
