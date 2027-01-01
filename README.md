@@ -6,8 +6,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 
 ## Status
 
-- [x] Fetch and check three stations, started by hand
-- [ ] Run every hour and keep a history
+- [x] Fetch and check three stations
+- [x] Run every hour and keep a history
 - [ ] Web page with the latest levels
 - [ ] Experimental 12 h and 24 h forecasts
 
@@ -16,12 +16,17 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 | File | What it does |
 |---|---|
 | `stations.json` | Station list and the range of plausible levels |
-| `src/fetch.py` | Fetches, checks and writes `data/latest.json` |
-| `.github/workflows/fetch.yml` | Runs the script on GitHub |
+| `src/fetch.py` | Fetches, checks and stores the levels |
+| `.github/workflows/fetch.yml` | Runs the script on GitHub every hour |
+| `data/latest.json` | Latest value and state of each station |
+| `data/levels/STATION_YYYY-MM.csv` | Every plausible level, with the time it was first seen |
+| `data/checks/YYYY-MM.csv` | One line per station and run: state, delay, number of new values |
+
+Each run reads the last seven days again, so values that ThaiWater fills in late are still stored. A large gap between `datetime_ict` and `first_seen` shows late filling. All rows from the first run carry the same `first_seen`, so delays can only be judged for later data. If ThaiWater changes a value, the new one is kept and `revised_at` is set. Values outside the range in `stations.json` are counted as `rejected` and not stored.
 
 ## Run
 
-On GitHub, open **Actions**, choose **Fetch water levels**, then **Run workflow**. The result is a table on the run's page; the file is not saved to the repository yet.
+On GitHub, open **Actions**, choose **Fetch water levels**, then **Run workflow**. The result is a table on the run's page and new rows in `data/`. To stop the hourly runs, open the **...** menu on the same page and choose **Disable workflow**.
 
 On a computer with Python 3.9 or later:
 
@@ -29,7 +34,7 @@ On a computer with Python 3.9 or later:
 python3 src/fetch.py
 ```
 
-Status `ok` means the latest value is at most 120 minutes old, `late` means it is older, `no_data` means no plausible value in the last three days, and `fetch_failed` means the service could not be read.
+Status `ok` means the latest value is at most 120 minutes old, `late` means it is older, `no_data` means no plausible value in the last seven days, and `fetch_failed` means the service could not be read.
 
 ## Data source
 
