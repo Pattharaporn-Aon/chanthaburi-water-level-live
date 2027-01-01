@@ -1,0 +1,5 @@
+{
+  "CHN001": {"thaiwater_id": 120, "name_th": "ตัวเมืองจันทบุรี", "min_m": -3, "max_m": 8},
+  "Z13": {"thaiwater_id": 2664, "name_th": "Z.13 แม่น้ำจันทบุรีตอนบน", "min_m": 5, "max_m": 25},
+  "Z14": {"thaiwater_id": 2663, "name_th": "Z.14 ลำน้ำสาขา", "min_m": 3, "max_m": 25}
+}
