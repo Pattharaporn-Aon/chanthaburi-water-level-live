@@ -8,7 +8,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 
 - [x] Fetch and check three stations
 - [x] Run every hour and keep a history
-- [ ] Web page with the latest levels
+- [x] Web page with the latest levels, on your own computer
+- [ ] Put the page online (ask ThaiWater about showing the data first)
 - [ ] Experimental 12 h and 24 h forecasts
 
 ## Files
@@ -17,6 +18,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 |---|---|
 | `stations.json` | Station list and the range of plausible levels |
 | `src/fetch.py` | Fetches, checks and stores the levels |
+| `site/` | The web page; it reads `stations.json` and `data/` |
+| `src/serve.py` | Shows the page on your own computer |
 | `.github/workflows/fetch.yml` | Runs the script on GitHub every hour |
 | `data/latest.json` | Latest value and state of each station |
 | `data/levels/STATION_YYYY-MM.csv` | Every plausible level, with the time it was first seen |
@@ -35,6 +38,16 @@ python3 src/fetch.py
 ```
 
 Status `ok` means the latest value is at most 120 minutes old, `late` means it is older, `no_data` means no plausible value in the last seven days, and `fetch_failed` means the service could not be read.
+
+## See the page on your own computer
+
+On a Mac, double-click `start.command`, or run:
+
+```
+python3 src/serve.py
+```
+
+If a copy downloaded from GitHub does not open with a double-click, use the command instead. It opens http://127.0.0.1:8770/site/, fetches from ThaiWater every 10 minutes and stops with Control-C. Only your own computer can open this address.
 
 ## Data source
 
