@@ -24,6 +24,7 @@ svg text{font-family:inherit;font-size:13px;fill:var(--mute)}
 .up{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 32px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 .up p{margin:2px 0 6px;font-size:14px;color:var(--mute)}.up p b{color:var(--ink);font-size:22px;font-weight:600;margin-right:8px}.up .late{color:var(--late);font-weight:500}
 #map{display:block;width:100%;max-height:440px;background:var(--soft);border-radius:8px}#map text{font-size:16px;paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}#map .v{font-size:19px;font-weight:600;fill:var(--ink)}
+.fc{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.fc .now b{font-size:clamp(30px,5vw,40px)}.fc .now{margin-top:4px}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 footer{background:var(--deep);color:#fff;padding-block:24px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 36px}
 footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}footer a{color:#fff}
@@ -35,15 +36,16 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <h2 id="t0">ตัวเมืองจันทบุรี สถานี CHN001</h2>
 <div class="now"><p><b id="lvl">–</b><span id="when"></span></p><p><strong id="room"></strong><span id="trend"></span></p></div>
 <p class="msg" id="msg" role="status" hidden></p>
-<div class="bar"><h2>ระดับน้ำย้อนหลัง</h2><div class="seg" id="range"></div></div>
+<section class="fc" aria-labelledby="t1"><h2 id="t1">พยากรณ์ 12 ชั่วโมง (ทดลอง)</h2><div class="now" id="fcbox" hidden><p><b id="fl"></b><span id="ft"></span></p><p><strong id="fr"></strong><span id="fp"></span></p></div><p class="note" id="fm"></p></section>
+<div class="bar"><h2>กราฟระดับน้ำ</h2><div class="seg" id="range"></div></div>
 <div class="plot" id="p-CHN001"></div>
-<p class="note">เมตรเทียบกับระดับทะเลปานกลาง ค่าติดลบจึงเป็นเรื่องปกติเมื่อน้ำน้อย เส้นขาดหมายถึงไม่มีข้อมูลนานกว่า 3 ชั่วโมง</p>
+<p class="note">เมตรเทียบกับระดับทะเลปานกลาง ค่าติดลบจึงเป็นเรื่องปกติเมื่อน้ำน้อย ช่วงที่เส้นทึบหายไปคือไม่มีข้อมูลนานกว่า 3 ชั่วโมง เส้นประคือค่าพยากรณ์ แถบรอบเส้นประคือช่วงที่คาดว่าครอบคลุมค่าจริงราว 90%</p>
 <div class="up" id="up"></div>
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
 </main>
 <footer>
-<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ที่สถานีเท่านั้น ยังไม่มีค่าพยากรณ์ และไม่บอกว่าถนนหรือชุมชนใดจะท่วม</p></section>
+<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ และค่าพยากรณ์ทดลอง 12 ชั่วโมงเฉพาะที่สถานีในเมือง ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
 <section><h2>ถ้าต้องการคำเตือนทางการ</h2><p>ติดตามกรมป้องกันและบรรเทาสาธารณภัย สายด่วน 1784 และกรมชลประทาน สายด่วน 1460</p></section>
 <section><h2>ที่มาของข้อมูล</h2><p><a href="https://www.thaiwater.net">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ และกรมชลประทาน (Z.13 และ Z.14) แผนที่ © OpenStreetMap contributors</p></section>
 </footer>
@@ -54,7 +56,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // times are kept as Thai time whatever the viewer's own time zone
 const th=t=>new Date(t+7*HOUR),hm=t=>th(t).toISOString().slice(11,16),day=t=>th(t).getUTCDate()+' '+M[th(t).getUTCMonth()],full=t=>day(t)+' '+hm(t)+' น.';
 const age=ms=>ms<HOUR?Math.max(0,Math.round(ms/6e4))+' นาที':ms<48*HOUR?Math.floor(ms/HOUR)+' ชม.':Math.floor(ms/HOUR/24)+' วัน';
-let st={},meta=null,map=null,days=3,data={},failed=false;
+let fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
 const last=c=>data[c]?.at(-1);
 const near=(c,t)=>data[c].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
 const get=async(u,json)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return json?r.json():r.text()};
@@ -64,13 +66,15 @@ async function load(){
   const n=th(Date.now()),mon=[-1,0].map(k=>new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+k,1)).toISOString().slice(0,7)),d={};
   await Promise.all(Object.keys(st).map(async c=>{const f=await Promise.all(mon.map(m=>get(`../data/levels/${c}_${m}.csv`).catch(()=>'')));
    d[c]=f.flatMap(x=>x.trim().split('\n').slice(1)).map(l=>{const a=l.split(',');return[Date.parse(a[0].replace(' ','T')+':00+07:00'),+a[1]]}).filter(x=>x[0]&&isFinite(x[1])).sort((a,b)=>a[0]-b[0])}));
+  const j=await get('../data/forecast.json',1).catch(()=>null),T=s=>Date.parse(s.replace(' ','T')+':00+07:00');
+  fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model}));
   data=d;failed=false}catch(e){console.warn(e);failed=true}
  show()}
 function plot(c){
  const box=$('p-'+c);if(!box)return;if(!box.firstChild)box.innerHTML=`<svg role="img" aria-label="กราฟระดับน้ำ ${esc(st[c].name_th)}"></svg><div class="tip" hidden></div>`;
- const e=box.firstChild,tip=box.lastChild,W=e.clientWidth,H=e.clientHeight,bank=st[c].bank_m,t1=Date.now(),t0=t1-days*24*HOUR,v=data[c].filter(x=>x[0]>=t0),L=40,R=8,T=14,B=26;
+ const e=box.firstChild,tip=box.lastChild,W=e.clientWidth,H=e.clientHeight,bank=st[c].bank_m,now=Date.now(),F=c==='CHN001'?fc.filter(x=>x.t>now):[],t1=F.length?F.at(-1).t+HOUR/2:now,t0=now-days*24*HOUR,v=data[c].filter(x=>x[0]>=t0),L=40,R=8,T=14,B=26;
  if(!v.length){e.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">ไม่มีข้อมูลในช่วงนี้</text>`;e.onpointermove=null;return}
- let lo=Math.min(...v.map(x=>x[1])),hi=Math.max(...v.map(x=>x[1]),bank??-99);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
+ let lo=Math.min(...v.map(x=>x[1]),...F.map(x=>x.lo)),hi=Math.max(...v.map(x=>x[1]),...F.map(x=>x.hi),bank??-99);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
  const step=[.25,.5,1,2,5].find(s=>(hi-lo)/s<=(H>200?6:4))??10;lo=Math.floor(lo/step)*step;hi=Math.ceil((hi+.05)/step)*step;
  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0),Y=y=>T+(H-T-B)*(hi-y)/(hi-lo);let o='';
  for(let y=lo;y<=hi+1e-9;y+=step)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-7}" y="${Y(y)+4}" text-anchor="end">${(+y.toFixed(2)).toString().replace('-','−')}</text>`;
@@ -79,11 +83,19 @@ function plot(c){
  for(const r of runs){const p=r.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
   if(r.length>1)o+=`<path d="${p}L${X(r.at(-1)[0]).toFixed(1)} ${H-B}L${X(r[0][0]).toFixed(1)} ${H-B}Z" fill="var(--obs)" opacity=".2"/><path d="${p}" fill="none" stroke="var(--obs)" stroke-width="2.5" stroke-linejoin="round"/>`;
   else o+=`<circle cx="${X(r[0][0])}" cy="${Y(r[0][1])}" r="4" fill="var(--obs)"/>`}
+ if(F.length){const q=(k,a=F)=>a.map(x=>X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('L');o+=`<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${H-B}" stroke="var(--mute)"/><text x="${X(now)-5}" y="${H-B-7}" text-anchor="end">ตอนนี้</text><path d="M${q('hi')}L${q('lo',[...F].reverse())}Z" fill="var(--ink)" opacity=".14"/><path d="M${q('m')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4"/>`}
  if(bank!=null)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(bank)}" y2="${Y(bank)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="7 4"/><text x="${L+4}" y="${Y(bank)>T+16?Y(bank)-7:Y(bank)+17}" style="fill:var(--bad);font-weight:600">ตลิ่ง ${bank} ม.</text>`;
  const z=v.at(-1);o+=`<circle cx="${X(z[0])}" cy="${Y(z[1])}" r="5" fill="var(--obs)" stroke="var(--bg)" stroke-width="2"/><g class="cur"></g>`;e.innerHTML=o;const cur=e.querySelector('.cur');
- e.onpointermove=ev=>{const t=t0+(ev.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*(t1-t0),q=v.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a),x=X(q[0]);cur.innerHTML=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${Y(q[1])}" r="4" fill="var(--ink)"/>`;tip.hidden=false;tip.textContent=full(q[0])+'  '+num(q[1]);tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x>W/2?x-tip.offsetWidth-10:x+10))+'px'};
+ e.onpointermove=ev=>{const t=t0+(ev.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*(t1-t0),q=[...v,...F.map(f=>[f.t,f.m,f])].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a),x=X(q[0]);cur.innerHTML=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${Y(q[1])}" r="4" fill="var(--ink)"/>`;tip.hidden=false;tip.textContent=full(q[0])+(q[2]?'  พยากรณ์ '+num(q[1])+' ('+num(q[2].lo)+' ถึง '+num(q[2].hi)+')':'  '+num(q[1]));tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x>W/2?x-tip.offsetWidth-10:x+10))+'px'};
  e.onpointerleave=()=>{tip.hidden=true;cur.innerHTML=''}}
-const num=v=>v.toFixed(2).replace('-','−')+' ม.';
+const num=v=>v.toFixed(2).replace(/^-(0\.00)$/,'$1').replace('-','−')+' ม.';
+const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.18'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
+function forecast(now){
+ const f=fc.filter(x=>x.t>now),z=f.at(-1),ok=z&&now-z.from<4*HOUR;$('fcbox').hidden=!ok;
+ if(!ok){$('fm').textContent='ยังไม่มีค่าพยากรณ์ใหม่ เพราะข้อมูลในเมืองขาดหรือตัวพยากรณ์ไม่ทำงาน';fc=[];return}
+ const p=Math.max(...f.map(x=>x.p));$('fl').textContent=num(z.m);$('ft').textContent='คาดเมื่อ '+full(z.t);$('fr').textContent='ช่วง 90%: '+num(z.lo)+' ถึง '+num(z.hi);
+ $('fp').textContent='โอกาสถึงตลิ่ง ชั่วโมงที่สูงสุด '+(p<.01?'น้อยกว่า 1%':p>.99?'มากกว่า 99%':Math.round(p*100)+'%');
+ $('fm').textContent='ใช้'+MODEL[z.model][0]+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม.'}
 function show(){
  const now=Date.now(),msg=$('msg'),say=(c,t)=>{msg.hidden=!t;msg.className='msg '+c;msg.textContent=t};
  if(!meta||!last('CHN001')){$('checked').textContent='ยังไม่มีข้อมูล';say('late','ยังอ่านข้อมูลไม่ได้ หน้านี้จะลองใหม่เองทุก 1 นาที');return}
@@ -95,6 +107,7 @@ function show(){
  if(failed||now-ck>LATE)say('late','การดึงข้อมูลหยุดไปตั้งแต่ '+full(ck)+' ค่าที่เห็นอาจไม่ใช่ปัจจุบัน');
  else if(old)say('late','สถานีไม่ส่งค่ามา '+age(now-t)+' แล้ว ห้ามถือว่าเป็นระดับน้ำปัจจุบัน');
  else if(v>=bank)say('bad','ระดับน้ำถึงตลิ่งที่สถานีแล้ว โปรดติดตามประกาศของหน่วยงาน');else say('','');
+ forecast(now);
  const up=Object.keys(st).filter(c=>c!=='CHN001');
  if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of Object.keys(st))ro.observe($('p-'+c))}
  for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);s.textContent='วัดเมื่อ '+full(x[0])+(now-x[0]>LATE?' ข้อมูลช้า '+age(now-x[0]):'');s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
