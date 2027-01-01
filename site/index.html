@@ -45,7 +45,7 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
 </main>
 <footer>
-<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ และค่าพยากรณ์ทดลอง 12 ชั่วโมงเฉพาะที่สถานีในเมือง ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
+<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ และค่าพยากรณ์ทดลอง 12 ชั่วโมงที่สถานีในเมืองเมื่อมีข้อมูล ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
 <section><h2>ถ้าต้องการคำเตือนทางการ</h2><p>ติดตามกรมป้องกันและบรรเทาสาธารณภัย สายด่วน 1784 และกรมชลประทาน สายด่วน 1460</p></section>
 <section><h2>ที่มาของข้อมูล</h2><p><a href="https://www.thaiwater.net">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ และกรมชลประทาน (Z.13 และ Z.14) แผนที่ © OpenStreetMap contributors</p></section>
 </footer>
@@ -56,17 +56,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // times are kept as Thai time whatever the viewer's own time zone
 const th=t=>new Date(t+7*HOUR),hm=t=>th(t).toISOString().slice(11,16),day=t=>th(t).getUTCDate()+' '+M[th(t).getUTCMonth()],full=t=>day(t)+' '+hm(t)+' น.';
 const age=ms=>ms<HOUR?Math.max(0,Math.round(ms/6e4))+' นาที':ms<48*HOUR?Math.floor(ms/HOUR)+' ชม.':Math.floor(ms/HOUR/24)+' วัน';
+// on GitHub Pages, read the newest files from the repository itself: the hourly commits may not rebuild the page
+const BASE=location.hostname.endsWith('.github.io')?'https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/main/':'../';
 let fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
 const last=c=>data[c]?.at(-1);
 const near=(c,t)=>data[c].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
 const get=async(u,json)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return json?r.json():r.text()};
 async function load(){
  try{
-  [st,meta]=await Promise.all([get('../stations.json',1),get('../data/latest.json',1)]);map??=await get('map.json',1);
+  [st,meta]=await Promise.all([get(BASE+'stations.json',1),get(BASE+'data/latest.json',1)]);map??=await get('map.json',1);
   const n=th(Date.now()),mon=[-1,0].map(k=>new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+k,1)).toISOString().slice(0,7)),d={};
-  await Promise.all(Object.keys(st).map(async c=>{const f=await Promise.all(mon.map(m=>get(`../data/levels/${c}_${m}.csv`).catch(()=>'')));
+  await Promise.all(Object.keys(st).map(async c=>{const f=await Promise.all(mon.map(m=>get(BASE+`data/levels/${c}_${m}.csv`).catch(()=>'')));
    d[c]=f.flatMap(x=>x.trim().split('\n').slice(1)).map(l=>{const a=l.split(',');return[Date.parse(a[0].replace(' ','T')+':00+07:00'),+a[1]]}).filter(x=>x[0]&&isFinite(x[1])).sort((a,b)=>a[0]-b[0])}));
-  const j=await get('../data/forecast.json',1).catch(()=>null),T=s=>Date.parse(s.replace(' ','T')+':00+07:00');
+  const j=await get(BASE+'data/forecast.json',1).catch(()=>null),T=s=>Date.parse(s.replace(' ','T')+':00+07:00');
   fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model}));
   data=d;failed=false}catch(e){console.warn(e);failed=true}
  show()}
@@ -92,7 +94,7 @@ const num=v=>v.toFixed(2).replace(/^-(0\.00)$/,'$1').replace('-','−')+' ม.';
 const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.18'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
 function forecast(now){
  const f=fc.filter(x=>x.t>now),z=f.at(-1),ok=z&&now-z.from<4*HOUR;$('fcbox').hidden=!ok;
- if(!ok){$('fm').textContent='ยังไม่มีค่าพยากรณ์ใหม่ เพราะข้อมูลในเมืองขาดหรือตัวพยากรณ์ไม่ทำงาน';fc=[];return}
+ if(!ok){$('fm').textContent=BASE==='../'?'ยังไม่มีค่าพยากรณ์ใหม่ เพราะข้อมูลในเมืองขาดหรือตัวพยากรณ์ไม่ทำงาน':'หน้าเว็บสาธารณะยังไม่มีค่าพยากรณ์';fc=[];return}
  const p=Math.max(...f.map(x=>x.p));$('fl').textContent=num(z.m);$('ft').textContent='คาดเมื่อ '+full(z.t);$('fr').textContent='ช่วง 90%: '+num(z.lo)+' ถึง '+num(z.hi);
  $('fp').textContent='โอกาสถึงตลิ่ง ชั่วโมงที่สูงสุด '+(p<.01?'น้อยกว่า 1%':p>.99?'มากกว่า 99%':Math.round(p*100)+'%');
  $('fm').textContent='ใช้'+MODEL[z.model][0]+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม.'}
