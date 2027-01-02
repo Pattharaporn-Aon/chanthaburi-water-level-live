@@ -10,8 +10,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 - [x] Run every hour and keep a history
 - [x] Web page with the latest levels, on your own computer
 - [x] Web page with the latest levels online: https://pattharaporn-aon.github.io/chanthaburi-water-level-live/site/
-- [ ] Experimental forecast on the online page
-- [x] Experimental 12 h forecast, on your own computer
+- [x] Experimental 12 h forecast, online and on your own computer
+- [x] Calculated tide at the river mouth (Tha Chalaep)
 - [ ] 24 h forecast (not reliable enough in the tests)
 
 ## Files
@@ -23,9 +23,11 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 | `src/forecast.py` | 12 h forecast; needs `numpy` |
 | `model/` | The trained models (numbers only) |
 | `data/forecasts/YYYY-MM.csv` | Every forecast, written once and never changed |
+| `data/forecast.json` | The newest forecasts, for the web page |
 | `site/` | The web page; it reads `stations.json` and `data/` |
+| `site/tide_harmonic.json` | Tide constants for Tha Chalaep |
 | `src/serve.py` | Shows the page on your own computer |
-| `.github/workflows/fetch.yml` | Runs the script on GitHub every hour |
+| `.github/workflows/fetch.yml` | Fetches and forecasts on GitHub, planned for every hour; GitHub may skip runs |
 | `data/latest.json` | Latest value and state of each station |
 | `data/levels/STATION_YYYY-MM.csv` | Every plausible level, with the time it was first seen |
 | `data/checks/YYYY-MM.csv` | One line per station and run: state, delay, number of new values |
@@ -56,18 +58,18 @@ If a copy downloaded from GitHub does not open with a double-click, use the comm
 
 ## The 12 h forecast
 
-Gaussian process models trained on 2021 to 2026, without the Tha Chalaep tide record or ERA5-Land. Errors are root mean square errors in 2025 and 2026 of models trained on earlier years.
+Gaussian process models trained on 2021 to 2026, without ERA5-Land. The tide comes from 12 harmonic constants for Tha Chalaep, so no live reading from there is needed. Errors are root mean square errors in 2025 and 2026 of models trained on earlier years.
 
 | Model | Used when | Error |
 |---|---|---|
 | `wet_gauges` | May to October, both gauges read within 3 h | 0.15 m |
-| `wet_town` | May to October otherwise, or when the town level is above the dry-season range | 0.18 m |
+| `wet_town` | May to October otherwise, or when the town level is above the dry-season range | 0.17 m |
 | `dry_town` | November to April | 0.11 m |
 
-The test years hold only one flood above bank level, so no warning threshold has been set. Without `numpy` the page still shows the measured levels.
+The test years hold only one flood above bank level, so no warning threshold has been set. The page hides a forecast that is based on data more than 4 h old. Without `numpy` the page still shows the measured levels.
 
 ## Data source
 
-Water levels come from [ThaiWater](https://www.thaiwater.net), Hydro-Informatics Institute (HII). Z.13 and Z.14 are Royal Irrigation Department stations. The data belong to their owners.
+Water levels come from [ThaiWater](https://www.thaiwater.net), Hydro-Informatics Institute (HII). Z.13 and Z.14 are Royal Irrigation Department stations. The tide constants were fitted to hourly levels of the [Marine Department](http://hydro.md.go.th/MD/Station?code=MD15) at Tha Chalaep, May 2019 to December 2026; the measured levels are not included here. The data belong to their owners.
 
 The forecasting study is kept separately in [chanthaburi-water-level-forecast](https://github.com/Pattharaporn-Aon/chanthaburi-water-level-forecast).
