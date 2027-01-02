@@ -150,7 +150,7 @@ function showTide(now){
  $('tc').textContent=(tide?'ข้อมูลกรมเจ้าท่า แสดงเฉพาะในเครื่องนี้ ค่าที่ท่าแฉลบลบ 2.50 ม. แล้วเพื่อเทียบกับระดับทะเลปานกลาง เส้นหลัง “ตอนนี้” คำนวณด้วย Harmonic แล้วปรับตามค่าที่วัดได้ใน 25 ชม. ล่าสุด':'คำนวณด้วย Harmonic 12 องค์ประกอบ จากข้อมูลระดับน้ำของกรมเจ้าท่า พ.ค. 2019 ถึง ธ.ค. 2026 ไม่ใช่ค่าที่วัดได้ และไม่รวมผลของลม ฝน หรือน้ำหลาก หน่วยเป็นเมตรเทียบกับระดับทะเลปานกลาง')+' แถบรอบเส้นคือช่วงที่คาดว่าครอบคลุมค่าจริงราว 90%';
  const late=now-x[0]>LATE,p=near('MD15',x[0]-HOUR),d=x[1]-p[1],h=turn(1),l=turn(-1);
  $('tl').textContent=num(x[1]);$('tl').style.color=late?'var(--mute)':'';$('tw').textContent=tide?'วัดเมื่อ '+full(x[0])+' ('+age(now-x[0])+'ที่แล้ว)':'คำนวณสำหรับ '+full(x[0]);
- $('td').textContent=late?'ข้อมูลช้า ยังบอกไม่ได้ว่าน้ำขึ้นหรือลง':Math.abs(p[0]-(x[0]-HOUR))>HOUR/3?'':d>.02?'น้ำกำลังขึ้น':d<-.02?'น้ำกำลังลง':'น้ำทรงตัว';
+ $('td').textContent=late?'ค่าล่าสุดเก่าเกิน 2 ชม. ยังบอกไม่ได้ว่าน้ำขึ้นหรือลง':Math.abs(p[0]-(x[0]-HOUR))>HOUR/3?'':d>.02?'น้ำกำลังขึ้น':d<-.02?'น้ำกำลังลง':'น้ำทรงตัว';
  $('te').textContent=!tide?'':[h&&'ขึ้นสูงสุดล่าสุด '+num(h[1])+' '+full(h[0]),l&&'ลงต่ำสุดล่าสุด '+num(l[1])+' '+full(l[0])].filter(Boolean).join(' · ');
  const f=tf.filter(x=>x.t>now),ex=[];for(let i=1;i<f.length-1;i++)for(const k of[1,-1])if(k*f[i].m>k*f[i-1].m&&k*f[i].m>=k*f[i+1].m)ex.push([k,f[i]]);
  $('tn').textContent=ex.length?(tide?'คาดจาก Harmonic: ':'ใน 24 ชม. ข้างหน้า: ')+ex.map(([k,x])=>(k>0?'น้ำขึ้นสูงสุด ':'น้ำลงต่ำสุด ')+num(x.m)+' ราว '+full(x.t)).join(' · '):'';
@@ -177,7 +177,7 @@ function show(){
  forecast(now);
  const up=Object.keys(st).filter(c=>c!=='CHN001');
  if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of[...Object.keys(st),'MD15'])ro.observe($('p-'+c))}
- for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);s.textContent='วัดเมื่อ '+full(x[0])+(now-x[0]>LATE?' ข้อมูลช้า '+age(now-x[0]):'');s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
+ for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);s.textContent='วัดเมื่อ '+full(x[0])+' ('+age(now-x[0])+'ที่แล้ว)';s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
  for(const c of Object.keys(st))plot(c);
  showTide(now);scene();
  const pos={CHN001:['ตัวเมือง',-16,'end'],Z13:['Z.13',-16,'end'],Z14:['Z.14',16,'start']};$('map').setAttribute('viewBox',`0 40 400 ${map.height-40}`);
