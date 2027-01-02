@@ -31,9 +31,11 @@ footer{background:var(--deep);color:#fff;padding-block:24px 30px;display:grid;gr
 footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}footer a{color:#fff}
 .scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.scene figure{margin:0}.scene svg{display:block;width:100%;border-radius:8px;background:var(--soft)}.scene text{font-size:14px;fill:var(--ink)}.scene .big{font-size:26px;font-weight:600}.scene .ti{font-size:16px;font-weight:600}
 .scene .lv{transition:transform .25s linear}.scene .w1{animation:drift 7s linear infinite}.scene .w2{animation:drift 11s linear infinite reverse}@keyframes drift{to{transform:translateX(-120px)}}
+.about{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:8px 36px;align-items:start}.about h2{grid-column:1/-1}.about p{margin:0 0 10px;max-width:68ch}
+.about table{border-collapse:collapse;width:100%;font-size:15px}.about th,.about td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:bottom}.about th{font-weight:600}.about th+th,.about td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}.about td+td{white-space:nowrap}
 .run{display:flex;gap:12px;align-items:center;margin:10px 0 0}.run input{flex:1;min-width:0;height:44px;accent-color:var(--obs)}.run button{min-width:84px}#st{font-weight:600;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){.scene .w1,.scene .w2{animation:none}.scene .lv{transition:none}}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.plot svg{height:270px}#map{max-height:380px}}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.plot svg{height:270px}#map{max-height:380px}}
 </style></head><body>
 <header><h1>ระดับน้ำจันทบุรีล่าสุด</h1><p><strong>ต้นแบบงานวิจัย ไม่ใช่ระบบเตือนภัย</strong><br><span id="checked">กำลังโหลดข้อมูล</span></p></header>
 <main>
@@ -52,6 +54,10 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <div class="up" id="up"></div>
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
+<section class="about" aria-labelledby="t4"><h2 id="t4">โมเดลพยากรณ์สร้างอย่างไร</h2>
+<div><p>ใช้ Gaussian process เรียนรู้จากข้อมูลรายชั่วโมงปี 2021–2026 ว่าเมื่อน้ำเคยอยู่ในสภาพคล้ายตอนนี้ อีก 12 ชั่วโมงระดับน้ำเป็นเท่าไร ข้อมูลที่ใช้คือระดับน้ำในเมืองย้อนหลัง 24 ชั่วโมง น้ำขึ้นน้ำลงที่ท่าแฉลบซึ่งคำนวณด้วย Harmonic และระดับน้ำต้นน้ำ Z.13 กับ Z.14 ในฤดูฝน โมเดลให้ทั้งค่าที่คาดและช่วงความไม่แน่นอน</p>
+<p>ทดสอบกับปี 2025 และ 2026 โดยฝึกจากปีก่อนหน้าเท่านั้น ช่วง 90% ครอบคลุมค่าจริง 85–96% เมื่อน้ำสูงเกิน 2 ม. ความคลาดเคลื่อนเพิ่มเป็นราว 0.17–0.20 ม. และในสองปีนี้มีน้ำล้นตลิ่งเพียงครั้งเดียว จึงยังใช้เตือนน้ำท่วมไม่ได้</p></div>
+<table><thead><tr><th scope="col">โมเดล</th><th scope="col">ความคลาดเคลื่อน (RMSE)</th></tr></thead><tbody><tr><td>ฤดูฝน ใช้ข้อมูลเมืองและต้นน้ำ</td><td>0.15 ม.</td></tr><tr><td>ฤดูฝน ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.17 ม.</td></tr><tr><td>หน้าแล้ง ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.11 ม.</td></tr></tbody></table></section>
 </main>
 <footer>
 <section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ น้ำขึ้นน้ำลงที่ปากแม่น้ำ และค่าพยากรณ์ทดลอง 12 ชั่วโมงที่สถานีในเมืองเมื่อมีข้อมูล ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
