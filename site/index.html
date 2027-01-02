@@ -44,7 +44,7 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <h2 id="t0">ตัวเมืองจันทบุรี สถานี CHN001</h2>
 <div class="now"><p><b id="lvl">–</b><span id="when"></span></p><p><strong id="room"></strong><span id="trend"></span></p></div>
 <p class="msg" id="msg" role="status" hidden></p>
-<section class="fc" aria-labelledby="t1"><h2 id="t1">พยากรณ์ 12 ชั่วโมง (ทดลอง)</h2><div class="now" id="fcbox" hidden><p><b id="fl"></b><span id="ft"></span></p><p><strong id="fr"></strong><span id="fp"></span></p></div><p class="note" id="fm"></p></section>
+<section class="fc" aria-labelledby="t1"><h2 id="t1">พยากรณ์ 12 ชั่วโมง</h2><div class="now" id="fcbox" hidden><p><b id="fl"></b><span id="ft"></span></p><p><strong id="fr"></strong><span id="fp"></span></p></div><p class="note" id="fm"></p></section>
 <section class="fc" id="sc" aria-labelledby="t3" hidden><div class="bar" style="margin-top:0"><h2 id="t3">ภาพระดับน้ำ ในเมือง ปากแม่น้ำ และต้นน้ำ</h2></div><div class="scene"><figure id="s-CHN001"></figure><figure id="s-MD15"></figure><figure id="s-Z13"></figure><figure id="s-Z14"></figure></div>
 <div class="ctl"><p id="st" aria-live="off"></p><div class="run"><button type="button" id="play">เล่น</button><input type="range" id="when2" min="-144" max="144" step="1" value="0" aria-label="เลือกเวลา ย้อนหลังหรือล่วงหน้า 24 ชั่วโมง"><button type="button" id="nowb">ตอนนี้</button></div></div>
 <p class="note">ภาพจำลอง ในเมืองกับท่าแฉลบใช้มาตราส่วนเดียวกัน ส่วน Z.13 กับ Z.14 ใช้อีกมาตราส่วนเพราะอยู่สูงกว่า รูปร่างท้องน้ำ ท่าเรือ และลายคลื่นไม่ใช่ของจริง และคลื่นไม่ได้บอกทิศหรือความเร็วน้ำ ที่ท่าแฉลบยังไม่มีข้อมูลระดับตลิ่ง จึงแสดงระดับน้ำขึ้นสูงสุดที่คำนวณได้ในปีนี้แทน</p>
@@ -152,7 +152,7 @@ function scene(){
   if(!$('s-'+c).firstChild)build(c);
   const s=$('s-'+c).firstChild,x=level(c,t),b=level(c,t-HOUR),over=x&&c!=='MD15'&&x.m>=(UP(c)?st[c].lowest_bank_m:st.CHN001.bank_m),g=s.querySelector('.lv');
   g.style.display=x?'':'none';if(x)g.style.transform=`translateY(${SY(x.m,c)}px)`;
-  const how=!x?'':c==='CHN001'?(x.kind?'พยากรณ์ทดลอง':'วัดได้'):UP(c)?['วัดได้','คาดการณ์','ประมาณระหว่างค่าที่วัด'][x.kind]:tide&&!x.kind?'วัดได้':'คำนวณ',d=x&&b?x.m-b.m:0;
+  const how=!x?'':c==='CHN001'?(x.kind?'พยากรณ์':'วัดได้'):UP(c)?['วัดได้','คาดการณ์','ประมาณระหว่างค่าที่วัด'][x.kind]:tide&&!x.kind?'วัดได้':'คำนวณ',d=x&&b?x.m-b.m:0;
   s.querySelector('.big').textContent=x?num(x.m):'–';s.querySelector('.big').style.fill=over?'var(--bad)':'';
   s.querySelector('.sub').textContent=x?(over?'ล้นตลิ่ง':!b?'':d>.02?'↑ กำลังขึ้น':d<-.02?'↓ กำลังลง':'ทรงตัว')+' ('+how+')':t>now?'ยังไม่มีค่าพยากรณ์':'ไม่มีข้อมูลเวลานี้';
   s.setAttribute('aria-label',(c==='CHN001'?'ภาพตัดขวางในเมือง ':UP(c)?'ภาพตัดขวาง '+c.replace('Z','Z.')+' ':'ภาพตัดขวางท่าแฉลบ ')+(x?num(x.m)+' '+how:'ไม่มีค่า'))}
