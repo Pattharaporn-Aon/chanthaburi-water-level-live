@@ -2,7 +2,7 @@ name: Fetch water levels
 
 on:
   schedule:
-    - cron: "43 * * * *"   # every hour; GitHub may start late or skip a run
+    - cron: "3,23,43 * * * *"   # every 20 minutes; GitHub may start late or skip runs
   workflow_dispatch:
 
 permissions:
