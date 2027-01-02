@@ -25,9 +25,14 @@ svg text{font-family:inherit;font-size:13px;fill:var(--mute)}
 .up p{margin:2px 0 6px;font-size:14px;color:var(--mute)}.up p b{color:var(--ink);font-size:22px;font-weight:600;margin-right:8px}.up .late{color:var(--late);font-weight:500}
 #map{display:block;width:100%;max-height:440px;background:var(--soft);border-radius:8px}#map text{font-size:16px;paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}#map .v{font-size:19px;font-weight:600;fill:var(--ink)}
 .fc{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.fc .now b{font-size:clamp(30px,5vw,40px)}.fc .now{margin-top:4px}
+#tide{margin-top:26px}.key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--obs);margin:0 6px 4px 0}.key .k2{border-top:2px dashed var(--ink);margin-left:16px}.key.calc i{border-top-style:dashed}.key.calc .k2{border-top-style:solid}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 footer{background:var(--deep);color:#fff;padding-block:24px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 36px}
 footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}footer a{color:#fff}
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.scene figure{margin:0}.scene svg{display:block;width:100%;border-radius:8px;background:var(--soft)}.scene text{font-size:14px;fill:var(--ink)}.scene .big{font-size:26px;font-weight:600}.scene .ti{font-size:16px;font-weight:600}
+.scene .lv{transition:transform .25s linear}.scene .w1{animation:drift 7s linear infinite}.scene .w2{animation:drift 11s linear infinite reverse}@keyframes drift{to{transform:translateX(-120px)}}
+.run{display:flex;gap:12px;align-items:center;margin:10px 0 0}.run input{flex:1;min-width:0;height:44px;accent-color:var(--obs)}.run button{min-width:84px}#st{font-weight:600;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.scene .w1,.scene .w2{animation:none}.scene .lv{transition:none}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.plot svg{height:270px}#map{max-height:380px}}
 </style></head><body>
 <header><h1>ระดับน้ำจันทบุรีล่าสุด</h1><p><strong>ต้นแบบงานวิจัย ไม่ใช่ระบบเตือนภัย</strong><br><span id="checked">กำลังโหลดข้อมูล</span></p></header>
@@ -37,17 +42,21 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <div class="now"><p><b id="lvl">–</b><span id="when"></span></p><p><strong id="room"></strong><span id="trend"></span></p></div>
 <p class="msg" id="msg" role="status" hidden></p>
 <section class="fc" aria-labelledby="t1"><h2 id="t1">พยากรณ์ 12 ชั่วโมง (ทดลอง)</h2><div class="now" id="fcbox" hidden><p><b id="fl"></b><span id="ft"></span></p><p><strong id="fr"></strong><span id="fp"></span></p></div><p class="note" id="fm"></p></section>
+<section class="fc" id="sc" aria-labelledby="t3" hidden><div class="bar" style="margin-top:0"><h2 id="t3">ภาพระดับน้ำ ในเมืองและปากแม่น้ำ</h2></div><div class="scene"><figure id="s-CHN001"></figure><figure id="s-MD15"></figure></div>
+<p id="st" aria-live="off"></p><div class="run"><button type="button" id="play">เล่น</button><input type="range" id="when2" min="-144" max="144" step="1" value="0" aria-label="เลือกเวลา ย้อนหลังหรือล่วงหน้า 24 ชั่วโมง"><button type="button" id="nowb">ตอนนี้</button></div>
+<p class="note">ภาพจำลองที่ใช้ระดับความสูงเดียวกันทั้งสองภาพ รูปร่างท้องน้ำ ท่าเรือ และลายคลื่นไม่ใช่ของจริง และคลื่นไม่ได้บอกทิศหรือความเร็วน้ำ ที่ท่าแฉลบยังไม่มีข้อมูลระดับตลิ่ง จึงแสดงระดับน้ำขึ้นสูงสุดที่คำนวณได้ในปีนี้แทน</p></section>
 <div class="bar"><h2>กราฟระดับน้ำ</h2><div class="seg" id="range"></div></div>
 <div class="plot" id="p-CHN001"></div>
 <p class="note">เมตรเทียบกับระดับทะเลปานกลาง ค่าติดลบจึงเป็นเรื่องปกติเมื่อน้ำน้อย ช่วงที่เส้นทึบหายไปคือไม่มีข้อมูลนานกว่า 3 ชั่วโมง เส้นประคือค่าพยากรณ์ แถบรอบเส้นประคือช่วงที่คาดว่าครอบคลุมค่าจริงราว 90%</p>
+<section class="fc" id="tide" aria-labelledby="t2" hidden><h2 id="t2"></h2><div class="now"><p><b id="tl"></b><span id="tw"></span></p><p><strong id="td"></strong><span id="te"></span></p></div><p class="note" id="tn"></p><p class="note key" id="tk"><i></i><span></span> <i class="k2"></i>ในเมือง CHN001 (วัดได้)</p><div class="plot" id="p-MD15"></div><p class="note" id="tc"></p></section>
 <div class="up" id="up"></div>
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
 </main>
 <footer>
-<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ และค่าพยากรณ์ทดลอง 12 ชั่วโมงที่สถานีในเมืองเมื่อมีข้อมูล ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
+<section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ น้ำขึ้นน้ำลงที่ปากแม่น้ำ และค่าพยากรณ์ทดลอง 12 ชั่วโมงที่สถานีในเมืองเมื่อมีข้อมูล ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
 <section><h2>ถ้าต้องการคำเตือนทางการ</h2><p>ติดตามกรมป้องกันและบรรเทาสาธารณภัย สายด่วน 1784 และกรมชลประทาน สายด่วน 1460</p></section>
-<section><h2>ที่มาของข้อมูล</h2><p><a href="https://www.thaiwater.net">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ และกรมชลประทาน (Z.13 และ Z.14) แผนที่ © OpenStreetMap contributors</p></section>
+<section><h2>ที่มาของข้อมูล</h2><p><a href="https://www.thaiwater.net">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ และกรมชลประทาน (Z.13 และ Z.14) น้ำขึ้นน้ำลงท่าแฉลบใช้ข้อมูล<a href="http://hydro.md.go.th/MD/Station?code=MD15">กรมเจ้าท่า</a> แผนที่ © OpenStreetMap contributors</p></section>
 </footer>
 <script>
 {
@@ -58,7 +67,10 @@ const th=t=>new Date(t+7*HOUR),hm=t=>th(t).toISOString().slice(11,16),day=t=>th(
 const age=ms=>ms<HOUR?Math.max(0,Math.round(ms/6e4))+' นาที':ms<48*HOUR?Math.floor(ms/HOUR)+' ชม.':Math.floor(ms/HOUR/24)+' วัน';
 // on GitHub Pages, read the newest files from the repository itself: the hourly commits may not rebuild the page
 const BASE=location.hostname.endsWith('.github.io')?'https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/main/':'../';
-let fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
+const TIDE={name_th:'ท่าแฉลบ เทียบกับในเมือง'};
+// harmonic tide at Tha Chalaep: 12 constants, used alone on the public page (no measured level there)
+let harm=null;const wave=t=>{const h=(t-Date.parse(harm.epoch_ict.replace(' ','T')+':00+07:00'))/HOUR;return harm.constituents.reduce((s,c)=>s+c.cos_m*Math.cos(2*Math.PI*h/c.period_h)+c.sin_m*Math.sin(2*Math.PI*h/c.period_h),harm.mean_m_msl)};
+let since=null,tide=null,tf=[],fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
 const last=c=>data[c]?.at(-1);
 const near=(c,t)=>data[c].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
 const get=async(u,json)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return json?r.json():r.text()};
@@ -68,28 +80,82 @@ async function load(){
   const n=th(Date.now()),mon=[-1,0].map(k=>new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+k,1)).toISOString().slice(0,7)),d={};
   await Promise.all(Object.keys(st).map(async c=>{const f=await Promise.all(mon.map(m=>get(BASE+`data/levels/${c}_${m}.csv`).catch(()=>'')));
    d[c]=f.flatMap(x=>x.trim().split('\n').slice(1)).map(l=>{const a=l.split(',');return[Date.parse(a[0].replace(' ','T')+':00+07:00'),+a[1]]}).filter(x=>x[0]&&isFinite(x[1])).sort((a,b)=>a[0]-b[0])}));
+  // Tha Chalaep is read only on this computer: the values belong to the Marine Department and are not published
+  tide=BASE==='../'?await get('../local/tide.json',1).catch(()=>null):null;
+  if(tide)d.MD15=(await Promise.all(mon.map(m=>get(`../local/levels/MD15_${m}.csv`).catch(()=>'')))).flatMap(x=>x.trim().split('\n').slice(1)).map(l=>{const a=l.split(',');return[Date.parse(a[0].replace(' ','T')+':00+07:00'),+(a[1]-tide.zero_below_msl_m).toFixed(2)]}).filter(x=>x[0]&&isFinite(x[1])).sort((a,b)=>a[0]-b[0]);
   const j=await get(BASE+'data/forecast.json',1).catch(()=>null),T=s=>Date.parse(s.replace(' ','T')+':00+07:00');
-  fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model}));
+  since=j?.local_models_since??null;
+  tf=(tide?.predicted??[]).map(([t,v])=>{const m=v-tide.zero_below_msl_m;return{t:T(t),m,lo:m-tide.error90_m,hi:m+tide.error90_m}});
+  harm??=await get('tide_harmonic.json',1).catch(()=>null);if(!tide){if(harm){const s=Math.floor(Date.now()/6e5)*6e5,at=i=>s+i*6e5;d.MD15=Array.from({length:7*144+1},(_,i)=>[at(i-7*144),wave(at(i-7*144))]);tf=Array.from({length:144},(_,i)=>{const t=at(i+1),m=wave(t);return{t,m,lo:m-harm.error90_m,hi:m+harm.error90_m}})}}
+  fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model,made:x.made_at}));
   data=d;failed=false}catch(e){console.warn(e);failed=true}
  show()}
 function plot(c){
- const box=$('p-'+c);if(!box)return;if(!box.firstChild)box.innerHTML=`<svg role="img" aria-label="กราฟระดับน้ำ ${esc(st[c].name_th)}"></svg><div class="tip" hidden></div>`;
- const e=box.firstChild,tip=box.lastChild,W=e.clientWidth,H=e.clientHeight,bank=st[c].bank_m,now=Date.now(),F=c==='CHN001'?fc.filter(x=>x.t>now):[],t1=F.length?F.at(-1).t+HOUR/2:now,t0=now-days*24*HOUR,v=data[c].filter(x=>x[0]>=t0),L=40,R=8,T=14,B=26;
+ const box=$('p-'+c);if(!box)return;if(!box.firstChild)box.innerHTML=`<svg role="img" aria-label="กราฟระดับน้ำ ${esc((st[c]??TIDE).name_th)}"></svg><div class="tip" hidden></div>`;
+ const e=box.firstChild,tip=box.lastChild,W=e.clientWidth,H=e.clientHeight,bank=st[c]?.bank_m,now=Date.now(),F=c==='CHN001'?fc.filter(x=>x.t>now):c==='MD15'?tf.filter(x=>x.t>now):[],t1=F.length?F.at(-1).t+HOUR/2:now,t0=now-days*24*HOUR,v=data[c].filter(x=>x[0]>=t0),calc=c==='MD15'&&!tide,V2=c==='MD15'?data.CHN001.filter(x=>x[0]>=t0):[],L=40,R=8,T=14,B=26;
  if(!v.length){e.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">ไม่มีข้อมูลในช่วงนี้</text>`;e.onpointermove=null;return}
- let lo=Math.min(...v.map(x=>x[1]),...F.map(x=>x.lo)),hi=Math.max(...v.map(x=>x[1]),...F.map(x=>x.hi),bank??-99);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
+ let lo=Math.min(...v.map(x=>x[1]),...F.map(x=>x.lo),...V2.map(x=>x[1])),hi=Math.max(...v.map(x=>x[1]),...V2.map(x=>x[1]),...F.map(x=>x.hi),bank??-99);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
  const step=[.25,.5,1,2,5].find(s=>(hi-lo)/s<=(H>200?6:4))??10;lo=Math.floor(lo/step)*step;hi=Math.ceil((hi+.05)/step)*step;
  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0),Y=y=>T+(H-T-B)*(hi-y)/(hi-lo);let o='';
  for(let y=lo;y<=hi+1e-9;y+=step)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-7}" y="${Y(y)+4}" text-anchor="end">${(+y.toFixed(2)).toString().replace('-','−')}</text>`;
  const every=days===1?6*HOUR:24*HOUR*(days>3&&W<430?2:1);for(let t=Math.ceil((t0+7*HOUR)/every)*every-7*HOUR;t<t1;t+=every){const a=X(t);if(a>W-R-22)continue;o+=`<line x1="${a}" x2="${a}" y1="${H-B}" y2="${H-B+5}" stroke="var(--mute)"/><text x="${Math.max(a,L+14)}" y="${H-6}" text-anchor="middle">${days===1&&hm(t)!=='00:00'?hm(t):day(t)}</text>`}
  const runs=[];for(const x of v){const r=runs.at(-1);if(r&&x[0]-r.at(-1)[0]<=GAP)r.push(x);else runs.push([x])}
  for(const r of runs){const p=r.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
-  if(r.length>1)o+=`<path d="${p}L${X(r.at(-1)[0]).toFixed(1)} ${H-B}L${X(r[0][0]).toFixed(1)} ${H-B}Z" fill="var(--obs)" opacity=".2"/><path d="${p}" fill="none" stroke="var(--obs)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(calc)o+=`<path d="${p}" fill="none" stroke="var(--obs)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  else if(r.length>1)o+=`<path d="${p}L${X(r.at(-1)[0]).toFixed(1)} ${H-B}L${X(r[0][0]).toFixed(1)} ${H-B}Z" fill="var(--obs)" opacity=".2"/><path d="${p}" fill="none" stroke="var(--obs)" stroke-width="2.5" stroke-linejoin="round"/>`;
   else o+=`<circle cx="${X(r[0][0])}" cy="${Y(r[0][1])}" r="4" fill="var(--obs)"/>`}
- if(F.length){const q=(k,a=F)=>a.map(x=>X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('L');o+=`<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${H-B}" stroke="var(--mute)"/><text x="${X(now)-5}" y="${H-B-7}" text-anchor="end">ตอนนี้</text><path d="M${q('hi')}L${q('lo',[...F].reverse())}Z" fill="var(--ink)" opacity=".14"/><path d="M${q('m')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+ if(V2.length)o+=`<path d="${V2.map((x,i)=>(i&&x[0]-V2[i-1][0]<=GAP?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2"${calc?'':' stroke-dasharray="5 4"'}/>`;
+ if(F.length){const q=(k,a=F)=>a.map(x=>X(x.t).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('L');o+=`<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${H-B}" stroke="var(--mute)"/><text x="${X(now)-5}" y="${H-B-7}" text-anchor="end">ตอนนี้</text><path d="M${q('hi')}L${q('lo',[...F].reverse())}Z" fill="var(--ink)" opacity=".14"/><path d="M${q('m')}" fill="none" stroke="${c==='MD15'?'var(--obs)':'var(--ink)'}" stroke-width="2.5" stroke-dasharray="6 4"/>`}
  if(bank!=null)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(bank)}" y2="${Y(bank)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="7 4"/><text x="${L+4}" y="${Y(bank)>T+16?Y(bank)-7:Y(bank)+17}" style="fill:var(--bad);font-weight:600">ตลิ่ง ${bank} ม.</text>`;
  const z=v.at(-1);o+=`<circle cx="${X(z[0])}" cy="${Y(z[1])}" r="5" fill="var(--obs)" stroke="var(--bg)" stroke-width="2"/><g class="cur"></g>`;e.innerHTML=o;const cur=e.querySelector('.cur');
- e.onpointermove=ev=>{const t=t0+(ev.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*(t1-t0),q=[...v,...F.map(f=>[f.t,f.m,f])].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a),x=X(q[0]);cur.innerHTML=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${Y(q[1])}" r="4" fill="var(--ink)"/>`;tip.hidden=false;tip.textContent=full(q[0])+(q[2]?'  พยากรณ์ '+num(q[1])+' ('+num(q[2].lo)+' ถึง '+num(q[2].hi)+')':'  '+num(q[1]));tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x>W/2?x-tip.offsetWidth-10:x+10))+'px'};
+ e.onpointermove=ev=>{const t=t0+(ev.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*(t1-t0),q=[...v,...F.map(f=>[f.t,f.m,f])].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a),x=X(q[0]);cur.innerHTML=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${Y(q[1])}" r="4" fill="var(--ink)"/>`;tip.hidden=false;tip.textContent=full(q[0])+(q[2]?(c==='MD15'?'  คำนวณ ':'  พยากรณ์ ')+num(q[1])+' ('+num(q[2].lo)+' ถึง '+num(q[2].hi)+')':(calc?'  คำนวณ ':'  ')+num(q[1])+town(c,q[0]));tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x>W/2?x-tip.offsetWidth-10:x+10))+'px'};
  e.onpointerleave=()=>{tip.hidden=true;cur.innerHTML=''}}
+const town=(c,t)=>{if(c!=='MD15'||!last('CHN001'))return'';const q=near('CHN001',t);return Math.abs(q[0]-t)>HOUR/2?'':'  ในเมือง '+num(q[1])};
+// the newest high (k=1) or low (k=-1): the extreme of the 8 hours around it, with at least 1 hour seen after it
+const turn=k=>{const v=data.MD15,end=v.at(-1)[0];for(let i=v.length-1;i>=0;i--){const[t,y]=v[i];if(end-t<HOUR)continue;if(end-t>48*HOUR)return;const w=v.filter(x=>Math.abs(x[0]-t)<=4*HOUR);if(w[0][0]<t-3*HOUR&&w.every(x=>k*x[1]<=k*y))return v[i]}};
+// cross-sections at both ends of the river, drawn to one height scale; off = 10-minute steps from now
+let off=0,timer=0,topTide=null;const SY=m=>46+(4.1-m)*33;
+function level(c,t){
+ const v=data[c]??[],e=v.at(-1),F=c==='CHN001'?fc:tf,future=e&&t>e[0]+HOUR/2,a=future?[[...e],...F.filter(x=>x.t>e[0]).map(x=>[x.t,x.m])]:v;
+ let i=a.findIndex(x=>x[0]>=t);if(i<0)return e&&!future&&t-e[0]<=HOUR/2?{m:e[1],kind:0}:null;
+ const q=a[i],p=a[i-1]??q;if(q[0]-p[0]>GAP)return null;
+ return{m:q[0]===p[0]?q[1]:p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0]),kind:future?1:0}}
+function build(c){
+ const town=c==='CHN001',bank=st.CHN001.bank_m,b=SY(bank),ripple=(a,y)=>'M-120 '+y+Array.from({length:10},(_,i)=>`q30 ${i%2?a:-a} 60 0`).join('')+'V420H-120Z';
+ let o=`<svg viewBox="0 0 360 250" role="img"><defs><clipPath id="c-${c}"><rect width="360" height="250"/></clipPath></defs><g clip-path="url(#c-${c})"><g class="lv"><path class="w2" d="${ripple(7,-3)}" fill="var(--obs)" opacity=".35"/><path class="w1" d="${ripple(5,0)}" fill="var(--obs)" opacity=".6"/></g>`;
+ if(town)o+=`<path d="M0 ${b}H62C92 ${b} 96 226 132 232H236C270 226 272 ${b} 300 ${b}H360V250H0Z" fill="var(--mute)"/><path d="M0 ${b}H64M298 ${b}H360" stroke="var(--ink)" stroke-width="3"/>`;
+ else o+=`<path d="M0 232C90 224 150 240 230 234S330 238 360 232V250H0Z" fill="var(--mute)"/><g fill="var(--ink)"><rect x="262" y="70" width="98" height="8"/><rect x="276" y="78" width="8" height="160"/><rect x="330" y="78" width="8" height="160"/></g>`;
+ for(let m=-1;m<=4;m++)o+=`<path d="M${town?136:40} ${SY(m)}h7" stroke="var(--ink)"/><text x="${town?147:51}" y="${SY(m)+5}">${String(m).replace('-','−')}</text>`;
+ if(town)o+=`<path d="M62 ${b}H300" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 4"/><text x="294" y="${b-6}" text-anchor="end" style="fill:var(--bad);font-weight:600">ตลิ่ง ${bank} ม.</text>`;
+ else if(topTide!=null)o+=`<path d="M40 ${SY(topTide)}H360" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="7 4"/><text x="74" y="${SY(topTide)-6}">สูงสุดปีนี้ (คำนวณ) ${topTide.toFixed(2)} ม.</text>`;
+ $('s-'+c).innerHTML=o+`</g><text class="ti" x="12" y="24">${town?'ในเมือง CHN001':'ปากแม่น้ำ ท่าแฉลบ'}</text><text class="big" x="348" y="29" text-anchor="end"></text><text class="sub" x="348" y="47" text-anchor="end"></text></svg>`}
+function scene(){
+ if(!data.MD15?.length||!data.CHN001?.length||!harm){$('sc').hidden=true;return}
+ if(topTide==null){const y=th(Date.now()).getUTCFullYear();topTide=-9;for(let t=Date.UTC(y,0,1)-7*HOUR;t<Date.UTC(y+1,0,1)-7*HOUR;t+=HOUR/2)topTide=Math.max(topTide,wave(t))}
+ $('sc').hidden=false;const now=Date.now(),t=now+off*6e5;
+ for(const c of['CHN001','MD15']){
+  if(!$('s-'+c).firstChild)build(c);
+  const s=$('s-'+c).firstChild,x=level(c,t),b=level(c,t-HOUR),over=x&&c==='CHN001'&&x.m>=st.CHN001.bank_m,g=s.querySelector('.lv');
+  g.style.display=x?'':'none';if(x)g.style.transform=`translateY(${SY(x.m)}px)`;
+  const how=!x?'':c==='CHN001'?(x.kind?'พยากรณ์ทดลอง':'วัดได้'):tide&&!x.kind?'วัดได้':'คำนวณ',d=x&&b?x.m-b.m:0;
+  s.querySelector('.big').textContent=x?num(x.m):'–';s.querySelector('.big').style.fill=over?'var(--bad)':'';
+  s.querySelector('.sub').textContent=x?(over?'ล้นตลิ่ง':!b?'':d>.02?'↑ กำลังขึ้น':d<-.02?'↓ กำลังลง':'ทรงตัว')+' ('+how+')':t>now?'ยังไม่มีค่าพยากรณ์':'ไม่มีข้อมูลเวลานี้';
+  s.setAttribute('aria-label',(c==='CHN001'?'ภาพตัดขวางในเมือง ':'ภาพตัดขวางท่าแฉลบ ')+(x?num(x.m)+' '+how:'ไม่มีค่า'))}
+ $('st').textContent=off?full(t)+(off>0?' (อีก ':' (ย้อนหลัง ')+age(Math.abs(off)*6e5)+')':'ตอนนี้ '+full(now);$('when2').value=off}
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='เล่น'};
+$('play').onclick=()=>{if(timer)return stop();if(off>=144)off=-144;$('play').textContent='หยุด';timer=setInterval(()=>{off=Math.min(144,off+2);scene();if(off>=144)stop()},125)};
+$('when2').oninput=e=>{stop();off=+e.target.value;scene()};$('nowb').onclick=()=>{stop();off=0;scene()};
+function showTide(now){
+ const x=last('MD15');$('tide').hidden=!x;if(!x)return;
+ $('t2').textContent=tide?'ปากแม่น้ำ ท่าแฉลบ (น้ำขึ้นน้ำลง)':'น้ำขึ้นน้ำลงที่ปากแม่น้ำ ท่าแฉลบ (ค่าคำนวณ)';$('tk').className='note key'+(tide?'':' calc');$('tk').querySelector('span').textContent=tide?'ท่าแฉลบ (วัดได้)':'ท่าแฉลบ (คำนวณ)';
+ $('tc').textContent=(tide?'ข้อมูลกรมเจ้าท่า แสดงเฉพาะในเครื่องนี้ ค่าที่ท่าแฉลบลบ 2.50 ม. แล้วเพื่อเทียบกับระดับทะเลปานกลาง เส้นหลัง “ตอนนี้” คำนวณด้วย Harmonic แล้วปรับตามค่าที่วัดได้ใน 25 ชม. ล่าสุด':'คำนวณด้วย Harmonic 12 องค์ประกอบ จากข้อมูลระดับน้ำของกรมเจ้าท่า พ.ค. 2019 ถึง ธ.ค. 2026 ไม่ใช่ค่าที่วัดได้ และไม่รวมผลของลม ฝน หรือน้ำหลาก หน่วยเป็นเมตรเทียบกับระดับทะเลปานกลาง')+' แถบรอบเส้นคือช่วงที่คาดว่าครอบคลุมค่าจริงราว 90%';
+ const late=now-x[0]>LATE,p=near('MD15',x[0]-HOUR),d=x[1]-p[1],h=turn(1),l=turn(-1);
+ $('tl').textContent=num(x[1]);$('tl').style.color=late?'var(--mute)':'';$('tw').textContent=tide?'วัดเมื่อ '+full(x[0])+' ('+age(now-x[0])+'ที่แล้ว)':'คำนวณสำหรับ '+full(x[0]);
+ $('td').textContent=late?'ข้อมูลช้า ยังบอกไม่ได้ว่าน้ำขึ้นหรือลง':Math.abs(p[0]-(x[0]-HOUR))>HOUR/3?'':d>.02?'น้ำกำลังขึ้น':d<-.02?'น้ำกำลังลง':'น้ำทรงตัว';
+ $('te').textContent=!tide?'':[h&&'ขึ้นสูงสุดล่าสุด '+num(h[1])+' '+full(h[0]),l&&'ลงต่ำสุดล่าสุด '+num(l[1])+' '+full(l[0])].filter(Boolean).join(' · ');
+ const f=tf.filter(x=>x.t>now),ex=[];for(let i=1;i<f.length-1;i++)for(const k of[1,-1])if(k*f[i].m>k*f[i-1].m&&k*f[i].m>=k*f[i+1].m)ex.push([k,f[i]]);
+ $('tn').textContent=ex.length?(tide?'คาดจาก Harmonic: ':'ใน 24 ชม. ข้างหน้า: ')+ex.map(([k,x])=>(k>0?'น้ำขึ้นสูงสุด ':'น้ำลงต่ำสุด ')+num(x.m)+' ราว '+full(x.t)).join(' · '):'';
+ plot('MD15')}
 const num=v=>v.toFixed(2).replace(/^-(0\.00)$/,'$1').replace('-','−')+' ม.';
 const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.18'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
 function forecast(now){
@@ -97,7 +163,7 @@ function forecast(now){
  if(!ok){$('fm').textContent=BASE==='../'?'ยังไม่มีค่าพยากรณ์ใหม่ เพราะข้อมูลในเมืองขาดหรือตัวพยากรณ์ไม่ทำงาน':'หน้าเว็บสาธารณะยังไม่มีค่าพยากรณ์';fc=[];return}
  const p=Math.max(...f.map(x=>x.p));$('fl').textContent=num(z.m);$('ft').textContent='คาดเมื่อ '+full(z.t);$('fr').textContent='ช่วง 90%: '+num(z.lo)+' ถึง '+num(z.hi);
  $('fp').textContent='โอกาสถึงตลิ่ง ชั่วโมงที่สูงสุด '+(p<.01?'น้อยกว่า 1%':p>.99?'มากกว่า 99%':Math.round(p*100)+'%');
- $('fm').textContent='ใช้'+MODEL[z.model][0]+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม.'}
+ $('fm').textContent='ใช้'+MODEL[z.model][0]+(since&&z.made>=since?' และ Harmonic น้ำขึ้นน้ำลงจากท่าแฉลบ':'')+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม.'}
 function show(){
  const now=Date.now(),msg=$('msg'),say=(c,t)=>{msg.hidden=!t;msg.className='msg '+c;msg.textContent=t};
  if(!meta||!last('CHN001')){$('checked').textContent='ยังไม่มีข้อมูล';say('late','ยังอ่านข้อมูลไม่ได้ หน้านี้จะลองใหม่เองทุก 1 นาที');return}
@@ -111,12 +177,13 @@ function show(){
  else if(v>=bank)say('bad','ระดับน้ำถึงตลิ่งที่สถานีแล้ว โปรดติดตามประกาศของหน่วยงาน');else say('','');
  forecast(now);
  const up=Object.keys(st).filter(c=>c!=='CHN001');
- if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of Object.keys(st))ro.observe($('p-'+c))}
+ if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of[...Object.keys(st),'MD15'])ro.observe($('p-'+c))}
  for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);s.textContent='วัดเมื่อ '+full(x[0])+(now-x[0]>LATE?' ข้อมูลช้า '+age(now-x[0]):'');s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
  for(const c of Object.keys(st))plot(c);
+ showTide(now);scene();
  const pos={CHN001:['ตัวเมือง',-16,'end'],Z13:['Z.13',-16,'end'],Z14:['Z.14',16,'start']};$('map').setAttribute('viewBox',`0 40 400 ${map.height-40}`);
  $('map').innerHTML=`<g fill="none" stroke-linejoin="round"><path d="${map.paths.side}" stroke="var(--obs)" opacity=".4" stroke-width="2"/><path d="${map.paths.sea}" stroke="var(--mute)" stroke-width="2"/><path d="${map.paths.main}" stroke="var(--obs)" stroke-width="5"/></g>`+Object.entries(map.stations).map(([c,[x,y]])=>{const q=last(c),[n,dx,an]=pos[c],lt=!q||now-q[0]>LATE;return`<circle cx="${x}" cy="${y}" r="9" fill="${lt?'var(--mute)':'var(--ink)'}" stroke="var(--soft)" stroke-width="3"/><text x="${x+dx}" y="${y-5}" text-anchor="${an}">${n}${lt?' (ช้า)':''}</text><text class="v" x="${x+dx}" y="${y+16}" text-anchor="${an}">${q?num(q[1]):'–'}</text>`}).join('')+`<text x="28" y="${map.height-14}">อ่าวไทย</text>`}
-const ro=new ResizeObserver(a=>{for(const x of a)plot(x.target.id.slice(2))});
+const ro=new ResizeObserver(a=>{for(const x of a){const c=x.target.id.slice(2);if(data[c]?.length)plot(c)}});
 const seg=()=>{$('range').innerHTML=[[1,'24 ชม.'],[3,'3 วัน'],[7,'7 วัน']].map(([d,l])=>`<button type="button" id="r${d}" data-d="${d}" aria-pressed="${d===days}">${l}</button>`).join('')};
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);if(meta)show()};
 seg();load();setInterval(load,6e4);

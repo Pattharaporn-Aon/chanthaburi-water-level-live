@@ -1,0 +1,80 @@
+{
+ "about": "Harmonic tide at Tha Chalaep, Chanthaburi. Constants fitted by least squares to hourly levels of the Marine Department of Thailand (station MD15), May 2019 to December 2026. Calculated values, not observations.",
+ "epoch_ict": "2019-01-01 00:30",
+ "mean_m_msl": 0.2293,
+ "error90_m": 0.24,
+ "constituents": [
+  {
+   "name": "Sa",
+   "period_h": 8766.15,
+   "cos_m": 0.16651,
+   "sin_m": 0.00076
+  },
+  {
+   "name": "Ssa",
+   "period_h": 4383.08,
+   "cos_m": 0.00313,
+   "sin_m": -0.01385
+  },
+  {
+   "name": "Q1",
+   "period_h": 26.86835,
+   "cos_m": 0.03862,
+   "sin_m": 0.05307
+  },
+  {
+   "name": "O1",
+   "period_h": 25.819342,
+   "cos_m": 0.34143,
+   "sin_m": -0.04974
+  },
+  {
+   "name": "P1",
+   "period_h": 24.06589,
+   "cos_m": -0.13174,
+   "sin_m": 0.01197
+  },
+  {
+   "name": "K1",
+   "period_h": 23.93447,
+   "cos_m": -0.44975,
+   "sin_m": 0.21839
+  },
+  {
+   "name": "N2",
+   "period_h": 12.658348,
+   "cos_m": 0.02205,
+   "sin_m": 0.00169
+  },
+  {
+   "name": "M2",
+   "period_h": 12.420601,
+   "cos_m": 0.06599,
+   "sin_m": -0.09389
+  },
+  {
+   "name": "S2",
+   "period_h": 12.0,
+   "cos_m": -0.03384,
+   "sin_m": 0.04292
+  },
+  {
+   "name": "K2",
+   "period_h": 11.967235,
+   "cos_m": -0.00541,
+   "sin_m": -0.02085
+  },
+  {
+   "name": "M4",
+   "period_h": 6.210301,
+   "cos_m": -0.00099,
+   "sin_m": 0.01637
+  },
+  {
+   "name": "MS4",
+   "period_h": 6.103339,
+   "cos_m": 0.00297,
+   "sin_m": -0.01156
+  }
+ ]
+}
