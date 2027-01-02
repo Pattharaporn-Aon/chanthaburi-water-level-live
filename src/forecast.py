@@ -6,7 +6,9 @@ Three Gaussian process models, chosen for every hour:
   dry_town    November to April
 All use the tide at Tha Chalaep calculated from 12 harmonic constants in model/common.npz; no reading from there is needed.
 Each forecast is written once to data/forecasts/YYYY-MM.csv and never changed, so it can be checked later.
-The newest ones go to data/forecast.json for the web page. Not a flood warning.
+The newest ones go to data/forecast.json for the web page, with the last 7 days of forecasts beside the measured level.
+Hours with no stored forecast are calculated afterwards by the same model from the levels up to that hour, and marked so.
+Not a flood warning.
 """
 import csv
 import json
@@ -160,6 +162,21 @@ def run(city, gauges, start, rows, folder=MODELS):
     return sorted(out, key=lambda x: x["target"])
 
 
+def check(city, gauges, start, log, days=7):
+    """Forecast and measured level for every hour of the last days that has both."""
+    first = max(0, len(city) - days * 24 - LEAD)
+    rows = [i for i in range(first, len(city) - LEAD) if not np.isnan(city[i + LEAD])]
+    stamp = lambda i: (start + i * HOUR).strftime("%Y-%m-%d %H:%M")
+    late = {x["issued_from"].strftime("%Y-%m-%d %H:%M"): x for x in run(city, gauges, start, [i for i in rows if stamp(i) not in log])}
+    out = []
+    for i in rows:
+        x = log.get(stamp(i)) or late.get(stamp(i))
+        if x:
+            out.append({"target": stamp(i + LEAD), "mean_m": round(float(x["mean_m"]), 3), "sd_m": round(float(x["sd_m"]), 3),
+                        "measured_m": round(float(city[i + LEAD]), 3), "stored": stamp(i) in log})
+    return out
+
+
 def main():
     now = datetime.now(ICT).replace(tzinfo=None)
     with np.load(MODELS / "common.npz") as z:
@@ -188,7 +205,8 @@ def main():
         log[x["issued_from"]] = x
     recent = [x for _, x in sorted(log.items()) if datetime.strptime(x["target"], "%Y-%m-%d %H:%M") > now - 7 * 24 * HOUR]
     out = [{k: (v if k in ("issued_from", "target", "model", "made_at") else None if v == "" else float(v)) for k, v in x.items()} for x in recent]
-    (ROOT / "data" / "forecast.json").write_text(json.dumps({"lead_h": LEAD, "bank_m": BANK, "updated_at": now.isoformat(timespec="seconds") + "+07:00", "forecasts": out}, indent=1) + "\n", encoding="utf-8")
+    (ROOT / "data" / "forecast.json").write_text(json.dumps({"lead_h": LEAD, "bank_m": BANK, "updated_at": now.isoformat(timespec="seconds") + "+07:00", "forecasts": out,
+                                                            "checked": check(city, gauges, start, log)}, indent=1) + "\n", encoding="utf-8")
     print(f"forecast: {len(rows)} hours checked, newest", out[-1] if out else None)
 
 
