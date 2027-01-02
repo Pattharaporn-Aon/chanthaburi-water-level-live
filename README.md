@@ -7,7 +7,7 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 ## Status
 
 - [x] Fetch and check three stations
-- [x] Run every hour and keep a history
+- [x] Run automatically and keep a history
 - [x] Web page with the latest levels, on your own computer
 - [x] Web page with the latest levels online: https://pattharaporn-aon.github.io/chanthaburi-water-level-live/site/
 - [x] Experimental 12 h forecast, online and on your own computer
@@ -27,7 +27,7 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 | `site/` | The web page; it reads `stations.json` and `data/` |
 | `site/tide_harmonic.json` | Tide constants for Tha Chalaep |
 | `src/serve.py` | Shows the page on your own computer |
-| `.github/workflows/fetch.yml` | Fetches and forecasts on GitHub, planned for every hour; GitHub may skip runs |
+| `.github/workflows/fetch.yml` | Fetches and forecasts on GitHub, planned for every 20 minutes; GitHub may start late or skip runs |
 | `data/latest.json` | Latest value and state of each station |
 | `data/levels/STATION_YYYY-MM.csv` | Every plausible level, with the time it was first seen |
 | `data/checks/YYYY-MM.csv` | One line per station and run: state, delay, number of new values |
@@ -36,7 +36,7 @@ Each run reads the last seven days again, so values that ThaiWater fills in late
 
 ## Run
 
-On GitHub, open **Actions**, choose **Fetch water levels**, then **Run workflow**. The result is a table on the run's page and new rows in `data/`. To stop the hourly runs, open the **...** menu on the same page and choose **Disable workflow**.
+On GitHub, open **Actions**, choose **Fetch water levels**, then **Run workflow**. The result is a table on the run's page and new rows in `data/`. To stop the automatic runs, open the **...** menu on the same page and choose **Disable workflow**.
 
 On a computer with Python 3.9 or later:
 
