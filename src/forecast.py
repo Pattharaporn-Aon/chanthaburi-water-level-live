@@ -4,6 +4,7 @@ Three Gaussian process models, chosen for every hour:
   wet_gauges  May to October, both gauges have a reading at most 3 h old
   wet_town    May to October otherwise, and in the dry season when the water is higher than the dry model has seen
   dry_town    November to April
+All use the tide at Tha Chalaep calculated from 12 harmonic constants in model/common.npz; no reading from there is needed.
 Each forecast is written once to data/forecasts/YYYY-MM.csv and never changed, so it can be checked later.
 The newest ones go to data/forecast.json for the web page. Not a flood warning.
 """
@@ -19,6 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 ICT = timezone(timedelta(hours=7))
 LEAD, BANK, FRESH = 12, 3.25, 3
+MODELS = ROOT / "model"
 HOUR = timedelta(hours=1)
 NAN = float("nan")
 # values that mean a sensor fault, as in the paper
@@ -137,7 +139,7 @@ def load(name, folder):
         return {k: z[k] for k in z.files}
 
 
-def run(city, gauges, start, rows, folder=ROOT / "model"):
+def run(city, gauges, start, rows, folder=MODELS):
     """Forecast from the given rows of the hourly table. Rows without a town level are left out."""
     common = load("common", folder)
     models = {"dry_town": load("dry_town", folder)}
@@ -160,7 +162,7 @@ def run(city, gauges, start, rows, folder=ROOT / "model"):
 
 def main():
     now = datetime.now(ICT).replace(tzinfo=None)
-    with np.load(ROOT / "model" / "common.npz") as z:
+    with np.load(MODELS / "common.npz") as z:
         start = datetime.strptime(str(z["state_time"]), "%Y-%m-%d %H:%M:%S") + HOUR
     city = hourly("CHN001", start, now)
     gauges = {"z13": hourly("Z13", start, now), "z14": hourly("Z14", start, now)}
