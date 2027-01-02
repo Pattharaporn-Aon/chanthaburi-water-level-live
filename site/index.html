@@ -70,7 +70,7 @@ const BASE=location.hostname.endsWith('.github.io')?'https://raw.githubuserconte
 const TIDE={name_th:'ท่าแฉลบ เทียบกับในเมือง'};
 // harmonic tide at Tha Chalaep: 12 constants, used alone on the public page (no measured level there)
 let harm=null;const wave=t=>{const h=(t-Date.parse(harm.epoch_ict.replace(' ','T')+':00+07:00'))/HOUR;return harm.constituents.reduce((s,c)=>s+c.cos_m*Math.cos(2*Math.PI*h/c.period_h)+c.sin_m*Math.sin(2*Math.PI*h/c.period_h),harm.mean_m_msl)};
-let since=null,tide=null,tf=[],fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
+let tide=null,tf=[],fc=[],st={},meta=null,map=null,days=3,data={},failed=false;
 const last=c=>data[c]?.at(-1);
 const near=(c,t)=>data[c].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
 const get=async(u,json)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return json?r.json():r.text()};
@@ -84,10 +84,9 @@ async function load(){
   tide=BASE==='../'?await get('../local/tide.json',1).catch(()=>null):null;
   if(tide)d.MD15=(await Promise.all(mon.map(m=>get(`../local/levels/MD15_${m}.csv`).catch(()=>'')))).flatMap(x=>x.trim().split('\n').slice(1)).map(l=>{const a=l.split(',');return[Date.parse(a[0].replace(' ','T')+':00+07:00'),+(a[1]-tide.zero_below_msl_m).toFixed(2)]}).filter(x=>x[0]&&isFinite(x[1])).sort((a,b)=>a[0]-b[0]);
   const j=await get(BASE+'data/forecast.json',1).catch(()=>null),T=s=>Date.parse(s.replace(' ','T')+':00+07:00');
-  since=j?.local_models_since??null;
   tf=(tide?.predicted??[]).map(([t,v])=>{const m=v-tide.zero_below_msl_m;return{t:T(t),m,lo:m-tide.error90_m,hi:m+tide.error90_m}});
   harm??=await get('tide_harmonic.json',1).catch(()=>null);if(!tide){if(harm){const s=Math.floor(Date.now()/6e5)*6e5,at=i=>s+i*6e5;d.MD15=Array.from({length:7*144+1},(_,i)=>[at(i-7*144),wave(at(i-7*144))]);tf=Array.from({length:144},(_,i)=>{const t=at(i+1),m=wave(t);return{t,m,lo:m-harm.error90_m,hi:m+harm.error90_m}})}}
-  fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model,made:x.made_at}));
+  fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model}));
   data=d;failed=false}catch(e){console.warn(e);failed=true}
  show()}
 function plot(c){
@@ -157,13 +156,13 @@ function showTide(now){
  $('tn').textContent=ex.length?(tide?'คาดจาก Harmonic: ':'ใน 24 ชม. ข้างหน้า: ')+ex.map(([k,x])=>(k>0?'น้ำขึ้นสูงสุด ':'น้ำลงต่ำสุด ')+num(x.m)+' ราว '+full(x.t)).join(' · '):'';
  plot('MD15')}
 const num=v=>v.toFixed(2).replace(/^-(0\.00)$/,'$1').replace('-','−')+' ม.';
-const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.18'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
+const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.17'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
 function forecast(now){
  const f=fc.filter(x=>x.t>now),z=f.at(-1),ok=z&&now-z.from<4*HOUR;$('fcbox').hidden=!ok;
- if(!ok){$('fm').textContent=BASE==='../'?'ยังไม่มีค่าพยากรณ์ใหม่ เพราะข้อมูลในเมืองขาดหรือตัวพยากรณ์ไม่ทำงาน':'หน้าเว็บสาธารณะยังไม่มีค่าพยากรณ์';fc=[];return}
- const p=Math.max(...f.map(x=>x.p));$('fl').textContent=num(z.m);$('ft').textContent='คาดเมื่อ '+full(z.t);$('fr').textContent='ช่วง 90%: '+num(z.lo)+' ถึง '+num(z.hi);
+ if(!ok){$('fm').textContent='ไม่แสดงค่าพยากรณ์ เพราะยังไม่มีค่าที่คำนวณจากข้อมูล 4 ชม. ล่าสุด';fc=[];return}
+ const p=Math.max(...f.map(x=>x.p));$('fl').textContent=num(z.m);$('ft').textContent='สำหรับ '+full(z.t)+' คำนวณจากข้อมูลถึง '+hm(z.from+HOUR)+' น.';$('fr').textContent='ช่วง 90%: '+num(z.lo)+' ถึง '+num(z.hi);
  $('fp').textContent='โอกาสถึงตลิ่ง ชั่วโมงที่สูงสุด '+(p<.01?'น้อยกว่า 1%':p>.99?'มากกว่า 99%':Math.round(p*100)+'%');
- $('fm').textContent='ใช้'+MODEL[z.model][0]+(since&&z.made>=since?' และ Harmonic น้ำขึ้นน้ำลงจากท่าแฉลบ':'')+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม.'}
+ $('fm').textContent='ใช้'+MODEL[z.model][0]+' และ Harmonic น้ำขึ้นน้ำลงจากท่าแฉลบ'+' ความคลาดเคลื่อนตอนทดสอบราว '+MODEL[z.model][1]+' ม. เป็นค่าทดลอง ไม่ใช่คำเตือนน้ำท่วม'}
 function show(){
  const now=Date.now(),msg=$('msg'),say=(c,t)=>{msg.hidden=!t;msg.className='msg '+c;msg.textContent=t};
  if(!meta||!last('CHN001')){$('checked').textContent='ยังไม่มีข้อมูล';say('late','ยังอ่านข้อมูลไม่ได้ หน้านี้จะลองใหม่เองทุก 1 นาที');return}
