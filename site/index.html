@@ -26,6 +26,8 @@ svg text{font-family:inherit;font-size:13px;fill:var(--mute)}
 #map{display:block;width:100%;max-height:440px;background:var(--soft);border-radius:8px}#map text{font-size:16px;paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round}#map .v{font-size:19px;font-weight:600;fill:var(--ink)}
 .fc{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.fc .now b{font-size:clamp(30px,5vw,40px)}.fc .now{margin-top:4px}
 #tide{margin-top:26px}.key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--obs);margin:0 6px 4px 0}.key .k2{border-top:2px dashed var(--ink);margin-left:16px}.key.calc i{border-top-style:dashed}.key.calc .k2{border-top-style:solid}
+.cyc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;margin-top:10px}.cyc svg{display:block;width:100%;height:250px;border-radius:8px}#yp{background:var(--soft);height:auto!important;aspect-ratio:6/5}#yp text{fill:var(--ink);font-size:14px}#yp .ti{font-size:16px;font-weight:600}#yc{touch-action:pan-y;cursor:pointer}#yc .n{fill:var(--ink);font-weight:600}#yp .hi,#yp .lo{transition:transform .2s linear}
+@media(max-width:700px){.cyc{grid-template-columns:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){#yp .hi,#yp .lo{transition:none}}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 footer{background:var(--deep);color:#fff;padding-block:24px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 36px}
 footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}footer a{color:#fff}
@@ -54,6 +56,10 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <div class="now" id="ck" hidden><p><b id="cr"></b><span id="cn"></span></p><p><strong id="cm"></strong><span id="ci"></span></p></div><p class="note" id="cs" hidden></p><div id="cd" hidden><p>ความคลาดเคลื่อน (RMSE) ในแต่ละวัน หน่วยเป็นเมตร</p><ol id="cb"></ol></div>
 <p class="note">เมตรเทียบกับระดับทะเลปานกลาง ค่าติดลบจึงเป็นเรื่องปกติเมื่อน้ำน้อย ช่วงที่เส้นทึบหายไปคือไม่มีข้อมูลนานกว่า 3 ชั่วโมง เส้นประคือค่าที่พยากรณ์ล่วงหน้า 12 ชั่วโมง แถบรอบเส้นประคือช่วงที่คาดว่าครอบคลุมค่าจริงราว 90%</p>
 <section class="fc" id="tide" aria-labelledby="t2" hidden><h2 id="t2"></h2><div class="now"><p><b id="tl"></b><span id="tw"></span></p><p><strong id="td"></strong><span id="te"></span></p></div><p class="note" id="tn"></p><p class="note key" id="tk"><i></i><span></span> <i class="k2"></i>ในเมือง CHN001 (วัดได้)</p><div class="plot" id="p-MD15"></div><p class="note" id="tc"></p></section>
+<section class="fc" id="cy" aria-labelledby="t5" hidden><h2 id="t5">รอบน้ำเป็นน้ำตายที่ท่าแฉลบ (ค่าคำนวณ)</h2><div class="now"><p><b id="yl"></b><span id="yd"></span></p><p><strong id="yr"></strong><span id="yn"></span></p></div>
+<div class="cyc"><svg id="yp" viewBox="0 0 300 250" preserveAspectRatio="xMidYMid slice" role="img"></svg><svg id="yc" role="img" aria-label="กราฟน้ำขึ้นน้ำลงที่คำนวณได้ 30 วัน"></svg></div>
+<div class="run"><button type="button" id="yplay">เล่น</button><input type="range" id="yi" min="0" max="29" step="1" value="0" aria-label="เลือกวัน ล่วงหน้าได้ 29 วัน"><button type="button" id="y0">วันนี้</button></div>
+<p class="note">ช่วงน้ำเป็น น้ำขึ้นสูงกว่าและลงต่ำกว่าปกติ ช่วงน้ำตาย น้ำขึ้นลงน้อย หน้านี้แบ่งช่วงจากระยะขึ้นลงที่คำนวณได้ ไม่ได้ใช้วันขึ้นหรือแรมกี่ค่ำ เพราะน้ำที่ท่าแฉลบส่วนใหญ่ขึ้นลงวันละครั้ง รอบจึงยาวราว 13.6 วัน และตามตำแหน่งดวงจันทร์เหนือหรือใต้เส้นศูนย์สูตร บางเดือนตรงกับจันทร์ดับหรือจันทร์เพ็ญ บางเดือนไม่ตรง ค่านี้ไม่รวมผลของลม ฝน หรือน้ำหลาก</p></section>
 <div class="up" id="up"></div>
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
@@ -171,6 +177,38 @@ function showTide(now){
  const f=tf.filter(x=>x.t>now),ex=[];for(let i=1;i<f.length-1;i++)for(const k of[1,-1])if(k*f[i].m>k*f[i-1].m&&k*f[i].m>=k*f[i+1].m)ex.push([k,f[i]]);
  $('tn').textContent=ex.length?(tide?'คาดจาก Harmonic: ':'ใน 24 ชม. ข้างหน้า: ')+ex.map(([k,x])=>(k>0?'น้ำขึ้นสูงสุด ':'น้ำลงต่ำสุด ')+num(x.m)+' ราว '+full(x.t)).join(' · '):'';
  plot('MD15')}
+// spring-neap cycle from the harmonic tide alone: 25 h range around noon of each day, days counted from today
+let cyc=null,yi=0,ytimer=0;const DAY=24*HOUR,YY=m=>44+(1.5-m)*66;
+function cycle(now){
+ const d0=Math.floor((now+7*HOUR)/DAY)*DAY-7*HOUR;if(cyc?.d0===d0)return cyc;
+ const S=HOUR/6,a=[];for(let t=d0-20*DAY;t<d0+50*DAY;t+=S)a.push([t,wave(t)]);
+ const D=[];for(let i=-18;i<48;i++){const k=(i+20)*144+72,w=a.slice(k-75,k+76),top=w.reduce((p,q)=>q[1]>p[1]?q:p),low=w.reduce((p,q)=>q[1]<p[1]?q:p);D.push({i,t:d0+i*DAY,top,low,r:top[1]-low[1]})}
+ const E=[];D.forEach((x,k)=>{const w=D.slice(Math.max(0,k-4),k+5);if(k<4||k>D.length-5)return;if(w.every(q=>q.r<=x.r))E.push({...x,k:1});else if(w.every(q=>q.r>=x.r))E.push({...x,k:-1})});
+ for(const x of D){const p=E.filter(e=>e.i<=x.i).at(-1),n=E.find(e=>e.i>x.i);if(!p||!n||p.k===n.k)continue;const b=p.k>0?p:n,s=p.k>0?n:p,f=(x.r-s.r)/(b.r-s.r);x.s=f>=2/3?'น้ำเป็น':f<=1/3?'น้ำตาย':n.k>0?'กำลังเข้าสู่น้ำเป็น':'กำลังเข้าสู่น้ำตาย'}
+ return cyc={d0,a,D,E}}
+// new and full moons from the mean lunar month (within about 14 h)
+const moons=(t0,t1)=>{const o=[],P=29.530589*DAY/2,z=Date.UTC(2000,0,6,18,14);for(let k=Math.ceil((t0-z)/P);z+k*P<t1;k++)o.push([z+k*P,k%2!==0]);return o};
+function showCycle(now){
+ $('cy').hidden=!harm;if(!harm)return;const{d0,a,D,E}=cycle(now),x=D.find(q=>q.i===yi),p=$('yp'),e=$('yc');
+ $('yl').textContent=x.s??'–';$('yd').textContent=yi?day(x.t+HOUR)+' (อีก '+yi+' วัน)':'วันนี้ '+day(x.t+HOUR);$('yi').value=yi;$('yi').setAttribute('aria-valuetext',day(x.t+HOUR)+' '+(x.s??''));
+ $('yr').textContent='น้ำขึ้นลงต่างกัน '+num(x.r);const nx=k=>E.find(q=>q.k===k&&q.i>yi);$('yn').textContent=[1,-1].map(k=>[k,nx(k)]).filter(q=>q[1]).sort((q,w)=>q[1].i-w[1].i).map(([k,q])=>(k>0?'น้ำเป็นเต็มที่ ':'น้ำตายเต็มที่ ')+day(q.t+HOUR)).join(' · ');
+ if(!p.firstChild){let o='<g class="hi"><path d="M0 0H300V250H0Z" fill="var(--obs)" opacity=".3"/><path d="M0 0H300" stroke="var(--obs)" stroke-width="3"/></g><g class="lo"><path d="M0 0H300V250H0Z" fill="var(--obs)" opacity=".6"/><path d="M0 0H300" stroke="var(--obs)" stroke-width="3"/></g><path d="M0 240C80 232 140 246 200 240S280 242 300 238V250H0Z" fill="var(--mute)"/>';
+  for(let m=-1;m<=1;m++)o+=`<path d="M8 ${YY(m)}h7" stroke="var(--ink)"/><text x="19" y="${YY(m)+5}">${String(m).replace('-','−')}</text>`;
+  p.innerHTML=o+'<text class="ti" x="12" y="22">ระดับน้ำในวันนั้น</text><path class="ar" stroke="var(--ink)" stroke-width="2" fill="none"/><text class="a" x="288" text-anchor="end"></text><text class="b" x="288" text-anchor="end"></text>'}
+ const H1=YY(x.top[1]),L1=YY(x.low[1]),when=q=>(day(q[0])===day(x.t+HOUR)?'':day(q[0])+' ')+hm(q[0])+' น.',q=s=>p.querySelector(s);
+ q('.hi').style.transform=`translateY(${H1}px)`;q('.lo').style.transform=`translateY(${L1}px)`;q('.ar').setAttribute('d',`M60 ${H1+3}V${L1-3}M55 ${H1+9}L60 ${H1+3}L65 ${H1+9}M55 ${L1-9}L60 ${L1-3}L65 ${L1-9}`);
+ q('.a').textContent='สูงสุด '+num(x.top[1])+' '+when(x.top);q('.a').setAttribute('y',H1-7);q('.b').textContent='ต่ำสุด '+num(x.low[1])+' '+when(x.low);q('.b').setAttribute('y',L1+19);
+ p.setAttribute('aria-label',day(x.t+HOUR)+' น้ำขึ้นสูงสุด '+num(x.top[1])+' ลงต่ำสุด '+num(x.low[1]));
+ const W=e.clientWidth,H=250,L=30,R=6,T=26,B=50,t1=d0+30*DAY,X=t=>L+(W-L-R)*(t-d0)/(t1-d0),Y=m=>T+(H-T-B)*(1.5-m)/3,V=D.filter(q=>q.i>=-1&&q.i<=30),P=(f,v=V)=>v.map(q=>X(q.t+DAY/2).toFixed(1)+' '+Y(f(q)).toFixed(1)).join('L');
+ let o=`<defs><clipPath id="yk"><rect x="${L}" y="0" width="${W-L-R}" height="${H}"/></clipPath></defs>`;for(let m=-1;m<=1;m++)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(m)+4}" text-anchor="end">${String(m).replace('-','−')}</text>`;
+ o+=`<g clip-path="url(#yk)"><path d="M${P(q=>q.top[1])}L${P(q=>q.low[1],[...V].reverse())}Z" fill="var(--obs)" opacity=".2"/><path d="M${a.filter((q,i)=>i%3===0&&q[0]>=d0&&q[0]<=t1).map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--obs)" stroke-width="1.5"/><rect x="${X(x.t)}" y="${T-4}" width="${(W-L-R)/30}" height="${H-T-B+4}" fill="var(--ink)" opacity=".18"/></g>`;
+ for(const q of E)if(q.i>=0&&q.i<30){const c=Math.max(L+24,Math.min(W-R-24,X(q.t+DAY/2)));o+=`<text class="n" x="${c}" y="${T-10}" text-anchor="middle">${q.k>0?'น้ำเป็น':'น้ำตาย'}</text>`}
+ for(let i=0;i<30;i+=W<430?7:5)o+=`<text x="${Math.max(L+14,X(d0+i*DAY+DAY/2))}" y="${H-B+18}" text-anchor="middle">${day(d0+i*DAY+HOUR)}</text>`;
+ for(const[t,full]of moons(d0,t1)){const c=Math.max(L+36,Math.min(W-R-36,X(t)));o+=`<circle cx="${c-28}" cy="${H-13}" r="5.5" fill="${full?'var(--bg)':'var(--ink)'}" stroke="var(--ink)" stroke-width="1.5"/><text x="${c-18}" y="${H-8}">${full?'จันทร์เพ็ญ':'จันทร์ดับ'}</text>`}
+ e.innerHTML=o;e.onclick=v=>{ystop();yi=Math.max(0,Math.min(29,Math.floor((v.clientX-e.getBoundingClientRect().left-L)/(W-L-R)*30)));showCycle(Date.now())}}
+const ystop=()=>{clearInterval(ytimer);ytimer=0;$('yplay').textContent='เล่น'};
+$('yplay').onclick=()=>{if(ytimer)return ystop();if(yi>=29)yi=0;$('yplay').textContent='หยุด';ytimer=setInterval(()=>{yi=Math.min(29,yi+1);showCycle(Date.now());if(yi>=29)ystop()},350)};
+$('yi').oninput=v=>{ystop();yi=+v.target.value;showCycle(Date.now())};$('y0').onclick=()=>{ystop();yi=0;showCycle(Date.now())};
 const num=v=>v.toFixed(2).replace(/^-(0\.00)$/,'$1').replace('-','−')+' ม.';
 // forecasts of the chosen range beside the level measured later
 function score(now){
@@ -207,12 +245,13 @@ function show(){
  if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of[...Object.keys(st),'MD15'])ro.observe($('p-'+c))}
  for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);const pv=data[c].at(-2),daily=pv&&x[0]-pv[0]>=20*HOUR&&now-x[0]<30*HOUR;s.textContent='วัดเมื่อ '+full(x[0])+(daily?' (วัดวันละ 1 ครั้ง)':now-x[0]>LATE?' ('+age(now-x[0])+'ที่แล้ว)':'');s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
  for(const c of Object.keys(st))plot(c);
- showTide(now);scene();
+ showTide(now);scene();showCycle(now);
  const pos={CHN001:['ตัวเมือง',-16,'end'],Z13:['Z.13',-16,'end'],Z14:['Z.14',16,'start']};$('map').setAttribute('viewBox',`0 40 400 ${map.height-40}`);
  $('map').innerHTML=`<g fill="none" stroke-linejoin="round"><path d="${map.paths.side}" stroke="var(--obs)" opacity=".4" stroke-width="2"/><path d="${map.paths.sea}" stroke="var(--mute)" stroke-width="2"/><path d="${map.paths.main}" stroke="var(--obs)" stroke-width="5"/></g>`+Object.entries(map.stations).map(([c,[x,y]])=>{const q=last(c),[n,dx,an]=pos[c],lt=!q||now-q[0]>LATE;return`<circle cx="${x}" cy="${y}" r="9" fill="${lt?'var(--mute)':'var(--ink)'}" stroke="var(--soft)" stroke-width="3"/><text x="${x+dx}" y="${y-5}" text-anchor="${an}">${n}</text><text class="v" x="${x+dx}" y="${y+16}" text-anchor="${an}">${q?num(q[1]):'–'}</text>${lt?`<text x="${x+dx}" y="${y+35}" text-anchor="${an}">(${!q?'ไม่มีข้อมูล':'ณ '+(now-q[0]>20*HOUR?day(q[0]):hm(q[0])+' น.')})</text>`:''}`}).join('')+`<text x="28" y="${map.height-14}">อ่าวไทย</text>`}
 const ro=new ResizeObserver(a=>{for(const x of a){const c=x.target.id.slice(2);if(data[c]?.length)plot(c)}});
 const seg=()=>{$('range').innerHTML=[[1,'24 ชม.'],[3,'3 วัน'],[7,'7 วัน']].map(([d,l])=>`<button type="button" id="r${d}" data-d="${d}" aria-pressed="${d===days}">${l}</button>`).join('')};
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b);if(meta)show()};
+new ResizeObserver(()=>{if(harm&&meta)showCycle(Date.now())}).observe($('yc'));
 seg();load();setInterval(load,6e4);
 }
 </script></body></html>
