@@ -1,21 +1,21 @@
 {
-  "checked_at": "2027-01-02T10:51:54+07:00",
+  "checked_at": "2027-01-02T11:07:03+07:00",
   "stations": {
     "CHN001": {
       "status": "ok",
-      "time": "2027-01-02T10:40:00+07:00",
-      "level_m": 0.82,
-      "age_minutes": 12,
+      "time": "2027-01-02T10:50:00+07:00",
+      "level_m": 0.81,
+      "age_minutes": 17,
       "hours_with_data_last_24h": 24,
       "rejected": 0,
-      "new_values": 4,
+      "new_values": 1,
       "revised_values": 0
     },
     "Z13": {
       "status": "late",
       "time": "2027-01-02T06:00:00+07:00",
       "level_m": 8.45,
-      "age_minutes": 292,
+      "age_minutes": 307,
       "hours_with_data_last_24h": 1,
       "rejected": 0,
       "new_values": 0,
@@ -25,7 +25,7 @@
       "status": "late",
       "time": "2027-01-02T06:00:00+07:00",
       "level_m": 6.28,
-      "age_minutes": 292,
+      "age_minutes": 307,
       "hours_with_data_last_24h": 1,
       "rejected": 1,
       "new_values": 0,
