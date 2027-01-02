@@ -183,7 +183,7 @@ function show(){
  forecast(now);
  const up=Object.keys(st).filter(c=>c!=='CHN001');
  if(!$('up').firstChild){$('up').innerHTML=up.map(c=>`<section><h2>${esc(st[c].name_th)}</h2><p id="i-${c}"></p><div class="plot" id="p-${c}"></div></section>`).join('');for(const c of[...Object.keys(st),'MD15'])ro.observe($('p-'+c))}
- for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);s.textContent='วัดเมื่อ '+full(x[0])+' ('+age(now-x[0])+'ที่แล้ว)';s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
+ for(const c of up){const x=last(c),e=$('i-'+c);e.replaceChildren();if(!x){e.textContent='ไม่มีข้อมูล';continue}const b=document.createElement('b'),s=document.createElement('span');b.textContent=num(x[1]);const pv=data[c].at(-2),daily=pv&&x[0]-pv[0]>=20*HOUR&&now-x[0]<30*HOUR;s.textContent='วัดเมื่อ '+full(x[0])+(daily?' (วัดวันละ 1 ครั้ง)':now-x[0]>LATE?' ('+age(now-x[0])+'ที่แล้ว)':'');s.className=now-x[0]>LATE?'late':'';e.append(b,s)}
  for(const c of Object.keys(st))plot(c);
  showTide(now);scene();
  const pos={CHN001:['ตัวเมือง',-16,'end'],Z13:['Z.13',-16,'end'],Z14:['Z.14',16,'start']};$('map').setAttribute('viewBox',`0 40 400 ${map.height-40}`);
