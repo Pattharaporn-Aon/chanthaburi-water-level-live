@@ -29,6 +29,7 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 | `data/forecast.json` | The newest forecasts, for the web page |
 | `site/` | The web page; it reads `stations.json` and `data/` |
 | `site/tide_harmonic.json` | Tide constants for Tha Chalaep |
+| `site/storm_map.json` | Coastline and four past storm tracks for the storm map (edited from the RSMC Tokyo best track, Japan Meteorological Agency, and Natural Earth) |
 | `src/serve.py` | Shows the page on your own computer |
 | `.github/workflows/fetch.yml` | Fetches and forecasts on GitHub, planned for every 20 minutes; GitHub may start late or skip runs |
 | `data/latest.json` | Latest value and state of each station |
