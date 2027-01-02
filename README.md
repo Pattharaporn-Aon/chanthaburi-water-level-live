@@ -62,9 +62,14 @@ Gaussian process models trained on 2021 to 2026, without ERA5-Land. The tide com
 
 | Model | Used when | Error |
 |---|---|---|
-| `wet_gauges` | May to October, both gauges read within 3 h | 0.15 m |
+| `wet_gauges` | Both gauges read within 3 h, in May to October or when a gauge is above its usual dry-season range | 0.15 m |
 | `wet_town` | May to October otherwise, or when the town level is above the dry-season range | 0.17 m |
-| `dry_town` | November to April | 0.11 m |
+| `dry_gauges` | November to April, with the 24 h mean of both gauges | 0.11 m |
+| `dry_town` | November to April without gauge readings for a day | 0.11 m |
+
+In the dry season the gauges do not lower the error (0.111 m with them, 0.109 m without). They are used so that a rise upstream can change the forecast before the town level reacts.
+
+Each gauge is also continued for 24 h after its last reading, for the picture on the page. At 12 h the error in 2025 and 2026 was 0.05 m (dry season) and 0.38 m (wet season) at Z.13, and 0.14 and 0.77 m at Z.14.
 
 The page also compares the last 7 days of forecasts with the levels measured 12 h later (`checked` in `data/forecast.json`). Hours without a stored forecast are calculated afterwards with the current model from the earlier levels only, and are marked `"stored": false`.
 
