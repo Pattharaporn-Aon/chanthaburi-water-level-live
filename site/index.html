@@ -31,7 +31,7 @@ footer{background:var(--deep);color:#fff;padding-block:24px 30px;display:grid;gr
 footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}footer a{color:#fff}
 .scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.scene figure{margin:0}.scene svg{display:block;width:100%;border-radius:8px;background:var(--soft)}.scene text{font-size:14px;fill:var(--ink)}.scene .big{font-size:26px;font-weight:600}.scene .ti{font-size:16px;font-weight:600}
 .scene .lv{transition:transform .25s linear}.scene .w1{animation:drift 7s linear infinite}.scene .w2{animation:drift 11s linear infinite reverse}@keyframes drift{to{transform:translateX(-120px)}}
-#ck b{font-size:28px;line-height:1.25}#cd p{margin:12px 0 6px;font-weight:600;font-size:15px}#cb{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:8px;max-width:560px}#cb li{flex:1;min-width:0;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;justify-content:flex-end;height:112px;line-height:1.4}#cb i{display:block;background:var(--obs);border-radius:3px 3px 0 0;margin:0 auto;width:min(100%,34px)}#cb span{border-top:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.ctl{position:sticky;bottom:0;background:var(--bg);z-index:1;padding:2px 0 6px}#ck b{font-size:28px;line-height:1.25}#cd p{margin:12px 0 6px;font-weight:600;font-size:15px}#cb{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:8px;max-width:560px}#cb li{flex:1;min-width:0;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;justify-content:flex-end;height:112px;line-height:1.4}#cb i{display:block;background:var(--obs);border-radius:3px 3px 0 0;margin:0 auto;width:min(100%,34px)}#cb span{border-top:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .about{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:8px 36px;align-items:start}.about h2{grid-column:1/-1}.about p{margin:0 0 10px;max-width:68ch}
 .about table{border-collapse:collapse;width:100%;font-size:15px}.about th,.about td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:bottom}.about th{font-weight:600}.about th+th,.about td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}.about td+td{white-space:nowrap}
 .run{display:flex;gap:12px;align-items:center;margin:10px 0 0}.run input{flex:1;min-width:0;height:44px;accent-color:var(--obs)}.run button{min-width:84px}#st{font-weight:600;margin:4px 0 0}
@@ -45,9 +45,10 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <div class="now"><p><b id="lvl">–</b><span id="when"></span></p><p><strong id="room"></strong><span id="trend"></span></p></div>
 <p class="msg" id="msg" role="status" hidden></p>
 <section class="fc" aria-labelledby="t1"><h2 id="t1">พยากรณ์ 12 ชั่วโมง (ทดลอง)</h2><div class="now" id="fcbox" hidden><p><b id="fl"></b><span id="ft"></span></p><p><strong id="fr"></strong><span id="fp"></span></p></div><p class="note" id="fm"></p></section>
-<section class="fc" id="sc" aria-labelledby="t3" hidden><div class="bar" style="margin-top:0"><h2 id="t3">ภาพระดับน้ำ ในเมืองและปากแม่น้ำ</h2></div><div class="scene"><figure id="s-CHN001"></figure><figure id="s-MD15"></figure></div>
-<p id="st" aria-live="off"></p><div class="run"><button type="button" id="play">เล่น</button><input type="range" id="when2" min="-144" max="144" step="1" value="0" aria-label="เลือกเวลา ย้อนหลังหรือล่วงหน้า 24 ชั่วโมง"><button type="button" id="nowb">ตอนนี้</button></div>
-<p class="note">ภาพจำลองที่ใช้ระดับความสูงเดียวกันทั้งสองภาพ รูปร่างท้องน้ำ ท่าเรือ และลายคลื่นไม่ใช่ของจริง และคลื่นไม่ได้บอกทิศหรือความเร็วน้ำ ที่ท่าแฉลบยังไม่มีข้อมูลระดับตลิ่ง จึงแสดงระดับน้ำขึ้นสูงสุดที่คำนวณได้ในปีนี้แทน</p></section>
+<section class="fc" id="sc" aria-labelledby="t3" hidden><div class="bar" style="margin-top:0"><h2 id="t3">ภาพระดับน้ำ ในเมือง ปากแม่น้ำ และต้นน้ำ</h2></div><div class="scene"><figure id="s-CHN001"></figure><figure id="s-MD15"></figure><figure id="s-Z13"></figure><figure id="s-Z14"></figure></div>
+<div class="ctl"><p id="st" aria-live="off"></p><div class="run"><button type="button" id="play">เล่น</button><input type="range" id="when2" min="-144" max="144" step="1" value="0" aria-label="เลือกเวลา ย้อนหลังหรือล่วงหน้า 24 ชั่วโมง"><button type="button" id="nowb">ตอนนี้</button></div></div>
+<p class="note">ภาพจำลอง ในเมืองกับท่าแฉลบใช้มาตราส่วนเดียวกัน ส่วน Z.13 กับ Z.14 ใช้อีกมาตราส่วนเพราะอยู่สูงกว่า รูปร่างท้องน้ำ ท่าเรือ และลายคลื่นไม่ใช่ของจริง และคลื่นไม่ได้บอกทิศหรือความเร็วน้ำ ที่ท่าแฉลบยังไม่มีข้อมูลระดับตลิ่ง จึงแสดงระดับน้ำขึ้นสูงสุดที่คำนวณได้ในปีนี้แทน</p>
+<p class="note">ในเมืองพยากรณ์ล่วงหน้า 12 ชั่วโมง ท่าแฉลบคำนวณด้วย Harmonic ส่วน Z.13 และ Z.14 คาดต่อจากค่าที่วัดล่าสุดไม่เกิน 24 ชั่วโมงด้วย Gaussian process เมื่อทดสอบกับปี 2025–2026 ที่ 12 ชั่วโมงหลังวัด Z.13 คลาดเคลื่อน 0.05 ม. ในหน้าแล้งและ 0.38 ม. ในฤดูฝน Z.14 คลาดเคลื่อน 0.14 และ 0.77 ม. ตลิ่งต้นน้ำคือระดับตลิ่งต่ำสุดจาก ThaiWater</p></section>
 <div class="bar"><h2>กราฟระดับน้ำ</h2><div class="seg" id="range"></div></div>
 <div class="plot" id="p-CHN001"></div>
 <div class="now" id="ck" hidden><p><b id="cr"></b><span id="cn"></span></p><p><strong id="cm"></strong><span id="ci"></span></p></div><p class="note" id="cs" hidden></p><div id="cd" hidden><p>ความคลาดเคลื่อน (RMSE) ในแต่ละวัน หน่วยเป็นเมตร</p><ol id="cb"></ol></div>
@@ -57,9 +58,9 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
 <section class="about" aria-labelledby="t4"><h2 id="t4">โมเดลพยากรณ์สร้างอย่างไร</h2>
-<div><p>ใช้ Gaussian process เรียนรู้จากข้อมูลรายชั่วโมงปี 2021–2026 ว่าเมื่อน้ำเคยอยู่ในสภาพคล้ายตอนนี้ อีก 12 ชั่วโมงระดับน้ำเป็นเท่าไร ข้อมูลที่ใช้คือระดับน้ำในเมืองย้อนหลัง 24 ชั่วโมง น้ำขึ้นน้ำลงที่ท่าแฉลบซึ่งคำนวณด้วย Harmonic และระดับน้ำต้นน้ำ Z.13 กับ Z.14 ในฤดูฝน โมเดลให้ทั้งค่าที่คาดและช่วงความไม่แน่นอน</p>
+<div><p>ใช้ Gaussian process เรียนรู้จากข้อมูลรายชั่วโมงปี 2021–2026 ว่าเมื่อน้ำเคยอยู่ในสภาพคล้ายตอนนี้ อีก 12 ชั่วโมงระดับน้ำเป็นเท่าไร ข้อมูลที่ใช้คือระดับน้ำในเมืองย้อนหลัง 24 ชั่วโมง น้ำขึ้นน้ำลงที่ท่าแฉลบซึ่งคำนวณด้วย Harmonic และระดับน้ำต้นน้ำ Z.13 กับ Z.14 หน้าแล้งถ้าต้นน้ำขึ้นสูงผิดปกติจะเปลี่ยนไปใช้โมเดลฤดูฝน ถ้าไม่มีค่าต้นน้ำจะใช้ข้อมูลเมืองอย่างเดียว โมเดลให้ทั้งค่าที่คาดและช่วงความไม่แน่นอน</p>
 <p>ทดสอบกับปี 2025 และ 2026 โดยฝึกจากปีก่อนหน้าเท่านั้น ช่วง 90% ครอบคลุมค่าจริง 85–96% เมื่อน้ำสูงเกิน 2 ม. ความคลาดเคลื่อนเพิ่มเป็นราว 0.17–0.20 ม. และในสองปีนี้มีน้ำล้นตลิ่งเพียงครั้งเดียว จึงยังใช้เตือนน้ำท่วมไม่ได้</p></div>
-<table><thead><tr><th scope="col">โมเดล</th><th scope="col">ความคลาดเคลื่อน (RMSE)</th></tr></thead><tbody><tr><td>ฤดูฝน ใช้ข้อมูลเมืองและต้นน้ำ</td><td>0.15 ม.</td></tr><tr><td>ฤดูฝน ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.17 ม.</td></tr><tr><td>หน้าแล้ง ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.11 ม.</td></tr></tbody></table></section>
+<table><thead><tr><th scope="col">โมเดล</th><th scope="col">ความคลาดเคลื่อน (RMSE)</th></tr></thead><tbody><tr><td>ฤดูฝน ใช้ข้อมูลเมืองและต้นน้ำ</td><td>0.15 ม.</td></tr><tr><td>ฤดูฝน ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.17 ม.</td></tr><tr><td>หน้าแล้ง ใช้ข้อมูลเมืองและต้นน้ำ</td><td>0.11 ม.</td></tr><tr><td>หน้าแล้ง ใช้ข้อมูลเมืองอย่างเดียว</td><td>0.11 ม.</td></tr></tbody></table></section>
 </main>
 <footer>
 <section><h2>หน้านี้บอกอะไร</h2><p>ระดับน้ำที่วัดได้ น้ำขึ้นน้ำลงที่ปากแม่น้ำ และค่าพยากรณ์ทดลอง 12 ชั่วโมงที่สถานีในเมืองเมื่อมีข้อมูล ไม่บอกว่าถนนหรือชุมชนใดจะท่วม และห้ามใช้ตัดสินใจเรื่องความปลอดภัย</p></section>
@@ -78,7 +79,7 @@ const BASE=location.hostname.endsWith('.github.io')?'https://raw.githubuserconte
 const TIDE={name_th:'ท่าแฉลบ เทียบกับในเมือง'};
 // harmonic tide at Tha Chalaep: 12 constants, used alone on the public page (no measured level there)
 let harm=null;const wave=t=>{const h=(t-Date.parse(harm.epoch_ict.replace(' ','T')+':00+07:00'))/HOUR;return harm.constituents.reduce((s,c)=>s+c.cos_m*Math.cos(2*Math.PI*h/c.period_h)+c.sin_m*Math.sin(2*Math.PI*h/c.period_h),harm.mean_m_msl)};
-let tide=null,tf=[],fc=[],past=[],st={},meta=null,map=null,days=3,data={},failed=false;
+let tide=null,tf=[],fc=[],past=[],gf={},st={},meta=null,map=null,days=3,data={},failed=false;
 const last=c=>data[c]?.at(-1);
 const near=(c,t)=>data[c].reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
 const get=async(u,json)=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return json?r.json():r.text()};
@@ -96,6 +97,7 @@ async function load(){
   harm??=await get('tide_harmonic.json',1).catch(()=>null);if(!tide){if(harm){const s=Math.floor(Date.now()/6e5)*6e5,at=i=>s+i*6e5;d.MD15=Array.from({length:7*144+1},(_,i)=>[at(i-7*144),wave(at(i-7*144))]);tf=Array.from({length:144},(_,i)=>{const t=at(i+1),m=wave(t);return{t,m,lo:m-harm.error90_m,hi:m+harm.error90_m}})}}
   fc=(j?.forecasts??[]).map(x=>({t:T(x.target),from:T(x.issued_from),m:x.mean_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,p:x.p_bank,model:x.model}));
   past=(j?.checked??[]).map(x=>({t:T(x.target),m:x.mean_m,y:x.measured_m,lo:x.mean_m-1.645*x.sd_m,hi:x.mean_m+1.645*x.sd_m,stored:x.stored}));
+  gf=Object.fromEntries(Object.entries(j?.gauges??{}).map(([c,a])=>[c,a.map(x=>({t:T(x.target),m:x.mean_m}))]));
   data=d;failed=false}catch(e){console.warn(e);failed=true}
  show()}
 function plot(c){
@@ -124,33 +126,36 @@ const town=(c,t)=>{if(c!=='MD15'||!last('CHN001'))return'';const q=near('CHN001'
 // the newest high (k=1) or low (k=-1): the extreme of the 8 hours around it, with at least 1 hour seen after it
 const turn=k=>{const v=data.MD15,end=v.at(-1)[0];for(let i=v.length-1;i>=0;i--){const[t,y]=v[i];if(end-t<HOUR)continue;if(end-t>48*HOUR)return;const w=v.filter(x=>Math.abs(x[0]-t)<=4*HOUR);if(w[0][0]<t-3*HOUR&&w.every(x=>k*x[1]<=k*y))return v[i]}};
 // cross-sections at both ends of the river, drawn to one height scale; off = 10-minute steps from now
-let off=0,timer=0,topTide=null;const SY=m=>46+(4.1-m)*33;
+let off=0,timer=0,topTide=null;const SY=(m,c)=>UP(c)?52+(14.6-m)*19:46+(4.1-m)*33,UP=c=>c==='Z13'||c==='Z14';
 function level(c,t){
- const v=data[c]??[],e=v.at(-1),F=c==='CHN001'?fc:tf,future=e&&t>e[0]+HOUR/2,a=future?[[...e],...F.filter(x=>x.t>e[0]).map(x=>[x.t,x.m])]:v;
+ const v=data[c]??[],e=v.at(-1),F=c==='CHN001'?fc:UP(c)?gf[c]??[]:tf,future=e&&t>e[0]+HOUR/2,a=future?[[...e],...F.filter(x=>x.t>e[0]).map(x=>[x.t,x.m])]:v;
  let i=a.findIndex(x=>x[0]>=t);if(i<0)return e&&!future&&t-e[0]<=HOUR/2?{m:e[1],kind:0}:null;
- const q=a[i],p=a[i-1]??q;if(q[0]-p[0]>GAP)return null;
- return{m:q[0]===p[0]?q[1]:p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0]),kind:future?1:0}}
+ const q=a[i],p=a[i-1]??q;const wide=q[0]-p[0]>GAP;if(wide&&!(UP(c)&&q[0]-p[0]<=26*HOUR))return null;
+ return{m:q[0]===p[0]?q[1]:p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0]),kind:future?1:wide?2:0}}
 function build(c){
- const town=c==='CHN001',bank=st.CHN001.bank_m,b=SY(bank),ripple=(a,y)=>'M-120 '+y+Array.from({length:10},(_,i)=>`q30 ${i%2?a:-a} 60 0`).join('')+'V420H-120Z';
+ const town=c==='CHN001',up=UP(c),bank=up?st[c].lowest_bank_m:st.CHN001.bank_m,b=SY(bank,c),bed=up?SY(st[c].bed_m,c):0,ripple=(a,y)=>'M-120 '+y+Array.from({length:10},(_,i)=>`q30 ${i%2?a:-a} 60 0`).join('')+'V420H-120Z';
  let o=`<svg viewBox="0 0 360 250" role="img"><defs><clipPath id="c-${c}"><rect width="360" height="250"/></clipPath></defs><g clip-path="url(#c-${c})"><g class="lv"><path class="w2" d="${ripple(7,-3)}" fill="var(--obs)" opacity=".35"/><path class="w1" d="${ripple(5,0)}" fill="var(--obs)" opacity=".6"/></g>`;
  if(town)o+=`<path d="M0 ${b}H62C92 ${b} 96 226 132 232H236C270 226 272 ${b} 300 ${b}H360V250H0Z" fill="var(--mute)"/><path d="M0 ${b}H64M298 ${b}H360" stroke="var(--ink)" stroke-width="3"/>`;
+ else if(up)o+=`<path d="M0 ${b}H46C80 ${b} 84 ${bed-4} 128 ${bed}H232C276 ${bed-4} 280 ${b} 314 ${b}H360V250H0Z" fill="var(--mute)"/><path d="M0 ${b}H48M312 ${b}H360" stroke="var(--ink)" stroke-width="3"/>`;
  else o+=`<path d="M0 232C90 224 150 240 230 234S330 238 360 232V250H0Z" fill="var(--mute)"/><g fill="var(--ink)"><rect x="262" y="70" width="98" height="8"/><rect x="276" y="78" width="8" height="160"/><rect x="330" y="78" width="8" height="160"/></g>`;
- for(let m=-1;m<=4;m++)o+=`<path d="M${town?136:40} ${SY(m)}h7" stroke="var(--ink)"/><text x="${town?147:51}" y="${SY(m)+5}">${String(m).replace('-','−')}</text>`;
- if(town)o+=`<path d="M62 ${b}H300" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 4"/><text x="294" y="${b-6}" text-anchor="end" style="fill:var(--bad);font-weight:600">ตลิ่ง ${bank} ม.</text>`;
+ if(up)for(let m=6;m<=12;m+=2)o+=`<path d="M136 ${SY(m,c)}h7" stroke="var(--ink)"/><text x="147" y="${SY(m,c)+5}">${m}</text>`;
+ else for(let m=-1;m<=4;m++)o+=`<path d="M${town?136:40} ${SY(m)}h7" stroke="var(--ink)"/><text x="${town?147:51}" y="${SY(m)+5}">${String(m).replace('-','−')}</text>`;
+ if(town||up)o+=`<path d="M${up?46:62} ${b}H${up?314:300}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 4"/><text x="294" y="${b-6}" text-anchor="end" style="fill:var(--bad);font-weight:600">ตลิ่ง ${bank} ม.</text>`;
  else if(topTide!=null)o+=`<path d="M40 ${SY(topTide)}H360" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="7 4"/><text x="74" y="${SY(topTide)-6}">สูงสุดปีนี้ (คำนวณ) ${topTide.toFixed(2)} ม.</text>`;
- $('s-'+c).innerHTML=o+`</g><text class="ti" x="12" y="24">${town?'ในเมือง CHN001':'ปากแม่น้ำ ท่าแฉลบ'}</text><text class="big" x="348" y="29" text-anchor="end"></text><text class="sub" x="348" y="47" text-anchor="end"></text></svg>`}
+ $('s-'+c).innerHTML=o+`</g><text class="ti" x="12" y="24">${town?'ในเมือง CHN001':up?'ต้นน้ำ '+c.replace('Z','Z.'):'ปากแม่น้ำ ท่าแฉลบ'}</text><text class="big" x="348" y="29" text-anchor="end"></text><text class="sub" x="348" y="47" text-anchor="end"></text></svg>`}
 function scene(){
  if(!data.MD15?.length||!data.CHN001?.length||!harm){$('sc').hidden=true;return}
  if(topTide==null){const y=th(Date.now()).getUTCFullYear();topTide=-9;for(let t=Date.UTC(y,0,1)-7*HOUR;t<Date.UTC(y+1,0,1)-7*HOUR;t+=HOUR/2)topTide=Math.max(topTide,wave(t))}
  $('sc').hidden=false;const now=Date.now(),t=now+off*6e5;
- for(const c of['CHN001','MD15']){
+ for(const c of['CHN001','MD15','Z13','Z14']){
+  if(UP(c)&&!st[c]?.lowest_bank_m)continue;
   if(!$('s-'+c).firstChild)build(c);
-  const s=$('s-'+c).firstChild,x=level(c,t),b=level(c,t-HOUR),over=x&&c==='CHN001'&&x.m>=st.CHN001.bank_m,g=s.querySelector('.lv');
-  g.style.display=x?'':'none';if(x)g.style.transform=`translateY(${SY(x.m)}px)`;
-  const how=!x?'':c==='CHN001'?(x.kind?'พยากรณ์ทดลอง':'วัดได้'):tide&&!x.kind?'วัดได้':'คำนวณ',d=x&&b?x.m-b.m:0;
+  const s=$('s-'+c).firstChild,x=level(c,t),b=level(c,t-HOUR),over=x&&c!=='MD15'&&x.m>=(UP(c)?st[c].lowest_bank_m:st.CHN001.bank_m),g=s.querySelector('.lv');
+  g.style.display=x?'':'none';if(x)g.style.transform=`translateY(${SY(x.m,c)}px)`;
+  const how=!x?'':c==='CHN001'?(x.kind?'พยากรณ์ทดลอง':'วัดได้'):UP(c)?['วัดได้','คาดการณ์','ประมาณระหว่างค่าที่วัด'][x.kind]:tide&&!x.kind?'วัดได้':'คำนวณ',d=x&&b?x.m-b.m:0;
   s.querySelector('.big').textContent=x?num(x.m):'–';s.querySelector('.big').style.fill=over?'var(--bad)':'';
   s.querySelector('.sub').textContent=x?(over?'ล้นตลิ่ง':!b?'':d>.02?'↑ กำลังขึ้น':d<-.02?'↓ กำลังลง':'ทรงตัว')+' ('+how+')':t>now?'ยังไม่มีค่าพยากรณ์':'ไม่มีข้อมูลเวลานี้';
-  s.setAttribute('aria-label',(c==='CHN001'?'ภาพตัดขวางในเมือง ':'ภาพตัดขวางท่าแฉลบ ')+(x?num(x.m)+' '+how:'ไม่มีค่า'))}
+  s.setAttribute('aria-label',(c==='CHN001'?'ภาพตัดขวางในเมือง ':UP(c)?'ภาพตัดขวาง '+c.replace('Z','Z.')+' ':'ภาพตัดขวางท่าแฉลบ ')+(x?num(x.m)+' '+how:'ไม่มีค่า'))}
  $('st').textContent=off?full(t)+(off>0?' (อีก ':' (ย้อนหลัง ')+age(Math.abs(off)*6e5)+')':'ตอนนี้ '+full(now);$('when2').value=off}
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='เล่น'};
 $('play').onclick=()=>{if(timer)return stop();if(off>=144)off=-144;$('play').textContent='หยุด';timer=setInterval(()=>{off=Math.min(144,off+2);scene();if(off>=144)stop()},125)};
@@ -179,7 +184,7 @@ function daily(now){
  const g={};for(const x of past)(g[day(x.t)]??=[]).push((x.m-x.y)**2);
  const a=Object.entries(g).filter(([d,v])=>v.length>=(d===day(now)?3:18)).map(([d,v])=>[d,Math.sqrt(v.reduce((s,x)=>s+x,0)/v.length)]),top=Math.max(.01,...a.map(x=>x[1]));$('cd').hidden=!a.length;
  $('cb').innerHTML=a.map(([d,v])=>`<li>${v.toFixed(2)}<i style="height:${Math.round(66*v/top)}px"></i><span>${d===day(now)?'วันนี้':d}</span></li>`).join('')}
-const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.17'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
+const MODEL={wet_gauges:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองและต้นน้ำ','0.15'],wet_town:['โมเดลฤดูฝนที่ใช้ข้อมูลเมืองอย่างเดียว เพราะข้อมูลต้นน้ำเก่ากว่า 3 ชั่วโมงหรือระดับน้ำสูงผิดปกติสำหรับหน้าแล้ง','0.17'],dry_gauges:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองและต้นน้ำ','0.11'],dry_town:['โมเดลหน้าแล้งที่ใช้ข้อมูลเมืองอย่างเดียว','0.11']};
 function forecast(now){
  const f=fc.filter(x=>x.t>now),z=f.at(-1),ok=z&&now-z.from<4*HOUR;$('fcbox').hidden=!ok;
  if(!ok){$('fm').textContent='ไม่แสดงค่าพยากรณ์ เพราะยังไม่มีค่าที่คำนวณจากข้อมูล 4 ชม. ล่าสุด';fc=[];return}
