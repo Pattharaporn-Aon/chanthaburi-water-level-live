@@ -1,9 +1,10 @@
 """Experimental 12 h forecast of the hourly level at CHN001, from the files in data/levels. Needs numpy.
 
-Three Gaussian process models, chosen for every hour:
-  wet_gauges  May to October, both gauges have a reading at most 3 h old
-  wet_town    May to October otherwise, and in the dry season when the water is higher than the dry model has seen
-  dry_town    November to April
+Four Gaussian process models, chosen for every hour:
+  wet_gauges  both gauges have a reading at most 3 h old, in May to October or when a gauge or the town is higher than usual in the dry season
+  wet_town    May to October otherwise, and in the dry season when the town is higher than the dry models have seen
+  dry_gauges  November to April, with the 24 h mean of both gauges
+  dry_town    November to April without gauge readings for a day
 All use the tide at Tha Chalaep calculated from 12 harmonic constants in model/common.npz; no reading from there is needed.
 Each forecast is written once to data/forecasts/YYYY-MM.csv and never changed, so it can be checked later.
 The newest ones go to data/forecast.json for the web page, with the last 7 days of forecasts beside the measured level.
@@ -130,10 +131,13 @@ def gauge_age(x, i):
     return i - int(seen[-1]) if len(seen) else None
 
 
-def choose(t, past, ages, dry_max):
+def choose(t, past, ages, levels, means, dry_max, high):
+    fresh = all(a is not None and a <= FRESH for a in ages)
     if t.month in (11, 12, 1, 2, 3, 4) and past <= dry_max:
-        return "dry_town"
-    return "wet_gauges" if all(a is not None and a <= FRESH for a in ages) else "wet_town"
+        if fresh and any(v > h for v, h in zip(levels, high)):
+            return "wet_gauges"
+        return "dry_town" if any(np.isnan(means)) else "dry_gauges"
+    return "wet_gauges" if fresh else "wet_town"
 
 
 def load(name, folder):
@@ -144,13 +148,14 @@ def load(name, folder):
 def run(city, gauges, start, rows, folder=MODELS):
     """Forecast from the given rows of the hourly table. Rows without a town level are left out."""
     common = load("common", folder)
-    models = {"dry_town": load("dry_town", folder)}
+    models = {"dry_gauges": load("dry_gauges", folder)}
     f = features(common, city, gauges, start)
     plan = {}
     for i in rows:
         if not np.isnan(f["city"][i]) and not np.isnan(f["city_past"][i]):
             ages = [gauge_age(x, i) for x in gauges.values()]
-            plan[i] = (choose(start + i * HOUR, f["city_past"][i], ages, float(models["dry_town"]["past_max"])), ages)
+            plan[i] = (choose(start + i * HOUR, f["city_past"][i], ages, [f[g + "_0"][i] for g in gauges], [f[g + "_m24"][i] for g in gauges],
+                              float(models["dry_gauges"]["past_max"]), models["dry_gauges"]["gauge_high"]), ages)
     out = []
     for name in sorted({p[0] for p in plan.values()}):
         idx = [i for i in plan if plan[i][0] == name]
@@ -160,6 +165,18 @@ def run(city, gauges, start, rows, folder=MODELS):
             out.append({"issued_from": t, "target": t + LEAD * HOUR, "mean_m": float(m), "sd_m": float(s),
                         "p_bank": 0.5 * (1 - erf((BANK - m) / s / sqrt(2))), "model": name, "z13_age_h": plan[i][1][0], "z14_age_h": plan[i][1][1]})
     return sorted(out, key=lambda x: x["target"])
+
+
+def gauges_ahead(gauges, start):
+    """Each gauge continued for the 24 h after its last reading."""
+    common, out = load("common", MODELS), {}
+    for name, x in gauges.items():
+        seen = np.flatnonzero(~np.isnan(x))
+        if len(seen):
+            i = int(seen[-1])
+            z = fill_gauge(common, name, np.r_[x[:i + 1], np.full(24, NAN)], start)
+            out[name.upper()] = [{"target": (start + k * HOUR).strftime("%Y-%m-%d %H:%M"), "mean_m": round(float(z[k]), 3)} for k in range(i + 1, i + 25)]
+    return out
 
 
 def check(city, gauges, start, log, days=7):
@@ -206,7 +223,7 @@ def main():
     recent = [x for _, x in sorted(log.items()) if datetime.strptime(x["target"], "%Y-%m-%d %H:%M") > now - 7 * 24 * HOUR]
     out = [{k: (v if k in ("issued_from", "target", "model", "made_at") else None if v == "" else float(v)) for k, v in x.items()} for x in recent]
     (ROOT / "data" / "forecast.json").write_text(json.dumps({"lead_h": LEAD, "bank_m": BANK, "updated_at": now.isoformat(timespec="seconds") + "+07:00", "forecasts": out,
-                                                            "checked": check(city, gauges, start, log)}, indent=1) + "\n", encoding="utf-8")
+                                                            "gauges": gauges_ahead(gauges, start), "checked": check(city, gauges, start, log)}, indent=1) + "\n", encoding="utf-8")
     print(f"forecast: {len(rows)} hours checked, newest", out[-1] if out else None)
 
 
