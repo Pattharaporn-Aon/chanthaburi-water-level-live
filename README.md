@@ -66,6 +66,8 @@ Gaussian process models trained on 2021 to 2026, without ERA5-Land. The tide com
 | `wet_town` | May to October otherwise, or when the town level is above the dry-season range | 0.17 m |
 | `dry_town` | November to April | 0.11 m |
 
+The page also compares the last 7 days of forecasts with the levels measured 12 h later (`checked` in `data/forecast.json`). Hours without a stored forecast are calculated afterwards with the current model from the earlier levels only, and are marked `"stored": false`.
+
 The test years hold only one flood above bank level, so no warning threshold has been set. The page hides a forecast that is based on data more than 4 h old. Without `numpy` the page still shows the measured levels.
 
 ## Data source
