@@ -67,7 +67,7 @@ footer h2{font-size:17px;margin-bottom:4px}footer p{margin:0;font-size:15px}foot
 <div class="run" id="wr"><button type="button" id="wp">เล่น</button><input type="range" id="wi" min="0" step="1" aria-label="เลือกเวลาตามเส้นทางพายุ"></div>
 <p class="note" id="wx"></p>
 <p class="note">วงประคือระยะ 500 กม. จากตัวเมืองจันทบุรี ระยะวัดถึงศูนย์กลางพายุเท่านั้น ฝนและลมแรงอยู่ไกลจากศูนย์กลางได้มาก จึงใช้บอกว่าจันทบุรีปลอดภัยหรือน้ำจะท่วมไม่ได้ แผนที่นี้ไม่แสดงฝนจากมรสุม ซึ่งทำให้น้ำท่วมได้แม้ไม่มีพายุ โปรดดู<a href="https://www.tmd.go.th/warning-and-events/warning-storm">ประกาศของกรมอุตุนิยมวิทยา</a></p>
-<p class="note">ที่มา: ดัดแปลงจากข้อมูลพายุของ<a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon">กรมอุตุนิยมวิทยาญี่ปุ่น</a> เส้นทางย้อนหลังจาก <a href="https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/besttrack.html">RSMC Tokyo Best Track</a> แนวชายฝั่งจาก Natural Earth</p></section>
+<p class="note">ที่มา: ดัดแปลงจากข้อมูลพายุของ<a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon">กรมอุตุนิยมวิทยาญี่ปุ่น</a> แนวชายฝั่งจาก Natural Earth</p></section>
 </section>
 <aside><svg id="map" role="img" aria-label="แผนที่แม่น้ำจันทบุรีและค่าล่าสุดของสามสถานี"></svg><p class="note">น้ำไหลจากเหนือลงใต้ ผ่าน Z.13 และ Z.14 ก่อนถึงตัวเมือง</p></aside>
 <section class="about" aria-labelledby="t4"><h2 id="t4">โมเดลพยากรณ์สร้างอย่างไร</h2>
@@ -267,13 +267,13 @@ const $=i=>document.getElementById(i),J='https://www.jma.go.jp/bosai/typhoon/dat
 const th=t=>{const d=new Date(Date.parse(t)+7*36e5);return d.getUTCDate()+' '+M[d.getUTCMonth()]+' '+d.getUTCFullYear()+' '+d.toISOString().slice(11,16)+' น.'},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const R=Math.PI/180,km=(a,b)=>{const h=Math.sin((b[0]-a[0])*R/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const kind=p=>p.g===6?'หย่อมความกดอากาศต่ำนอกเขตร้อน':p.g?p.g===2?'ดีเปรสชัน':p.g===5?'ไต้ฝุ่น':'พายุโซนร้อน':p.kt>=64?'ไต้ฝุ่น':p.kt>=34?'พายุโซนร้อน':'ดีเปรสชัน';
-const NONE={none:1,points:[]};let D,past=[],list=[],sel=0,i=0,timer=0,W=900;
+const NONE={none:1,points:[]};let D,list=[],sel=0,i=0,timer=0,W=900;
 // phones see the part nearest Thailand; the full map reaches the western Pacific
 let V=[90,145,2,28];const C=Math.cos(15*R),X=l=>(l-V[0])*W/(V[1]-V[0]),Y=l=>(V[3]-l)*W/(V[1]-V[0])/C;
 // live files as the agency's own map page reads them; no storm was listed when this was written, so this part was only tried with made-up files
 async function live(){
  const get=async u=>{const r=await fetch(J+u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return r.json()};
- const put=(S,t)=>{const k=list[sel],keep=past.includes(k)?k:null;stop();list=[...(S.length?S:[NONE]),...past];sel=keep?list.indexOf(keep):0;$('wl').textContent=t;if(!keep){i=0;tabs()}else tabs(1)};
+ const put=(S,t)=>{stop();list=S.length?S:[NONE];sel=i=0;$('wl').textContent=t;tabs()};
  try{const a=await get('targetTc.json');if(!a.length)return put([],'ตอนนี้ไม่มีพายุในรายการของกรมอุตุนิยมวิทยาญี่ปุ่น (ตรวจเมื่อ '+th(new Date().toISOString())+')');
   const S=await Promise.all(a.map(async c=>{const id=c.tropicalCyclone,[f,s]=await Promise.all([get(id+'/forecast.json'),get(id+'/specifications.json')]),h=s.find(x=>x.part==='title')??{},now=f.find(x=>x.advancedHours===0),tr=now.track??{},old=Array.isArray(tr)?tr:[...(tr.preTyphoon??[]),...(tr.typhoon??[])];
    const P=f.filter(x=>x.part!=='title'&&x.advancedHours!==1&&x.center).map(x=>{const q=s.find(y=>y.advancedHours===x.advancedHours)??{};return{t:x.validtime?.UTC??q.validtime?.UTC,lat:x.center[0],lon:x.center[1],hpa:+q.pressure||null,kt:+q.maximumWind?.sustained?.kt||0,r:x.probabilityCircle?.radius,f:x.advancedHours>0}});
@@ -281,7 +281,7 @@ async function live(){
   if(S.some(s=>!s.points.length))throw Error('no position');
   const old=S.some(s=>Date.now()-Date.parse(s.points[0].t)>12*36e5);put(S,'ตอนนี้มีพายุในรายการของกรมอุตุนิยมวิทยาญี่ปุ่น '+S.length+' ลูก'+(old?' แต่ตำแหน่งล่าสุดเก่ากว่า 12 ชม. โปรดตรวจที่เว็บต้นทาง':''))}
  catch(e){console.warn(e);put([],'ยังอ่านข้อมูลล่าสุดจากญี่ปุ่นไม่ได้ จึงยังบอกไม่ได้ว่ามีพายุหรือไม่')}}
-function tabs(keep){$('ws').innerHTML=list.map((s,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${s.none?'ตอนนี้':(s.live?'ตอนนี้: ':'')+esc(s.name_th)}${s.year?' '+s.year:''}</button>`).join('');const s=list[sel],P=s.points;$('wi').max=P.length-1;$('wb').style.display=$('wr').style.display=s.none?'none':'';if(!s.live&&!s.none&&!keep)i=P.reduce((b,p,k)=>km(HOME,[p.lat,p.lon])<km(HOME,[P[b].lat,P[b].lon])?k:b,0);draw()}
+function tabs(){$('ws').style.display=list.length>1?'':'none';$('ws').innerHTML=list.map((s,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${esc(s.name_th??'')}</button>`).join('');const s=list[sel],P=s.points;$('wi').max=P.length-1;$('wb').style.display=$('wr').style.display=s.none?'none':'';draw()}
 function draw(){
  const s=list[sel],P=s.points,p=P[i],d=p?km(HOME,[p.lat,p.lon]):0;W=Math.max(320,$('wm').clientWidth);V=W<500?[95,127,3,27]:D.bbox;const H=Y(V[2]),F=W<500?11:14,hx=X(HOME[1]),hy=Y(HOME[0]),x=p?X(p.lon):0,y=p?Y(p.lat):0,pt=q=>X(q.lon??q[1]).toFixed(1)+' '+Y(q.lat??q[0]).toFixed(1),k=W/(V[1]-V[0])/111.2;
  let o=`<path d="${D.land.map(r=>'M'+r.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')+'Z').join('')}" fill="var(--land)" stroke="var(--mute)" stroke-width=".8"/>`;
@@ -294,12 +294,12 @@ function draw(){
  P.forEach((q,j)=>o+=`<circle cx="${X(q.lon)}" cy="${Y(q.lat)}" r="${q.kt>=64?4.5:q.kt>=34?3.5:2.5}" fill="var(--bad)" opacity="${j<=i||s.live?1:.4}"/>`);
  if(p)o+=`<path d="M${hx} ${hy}L${x} ${y}" stroke="var(--ink)" stroke-width="1.5"/>`;o+=`<circle cx="${hx}" cy="${hy}" r="6" fill="var(--obs)" stroke="var(--bg)" stroke-width="2"/><text x="${hx-9}" y="${hy+F+8}" text-anchor="end" font-size="${F}" font-weight="600">จันทบุรี</text>`;
  if(p)o+=`<g transform="translate(${x} ${y}) scale(${W<500?.8:1.1})" fill="none" stroke="var(--bad)" stroke-width="5" stroke-linecap="round"><path d="M0 -10C10 -10 15 -15 16 -20M0 10C-10 10 -15 15 -16 20"/><circle r="9" fill="var(--bg)"/></g>`;
- $('wm').setAttribute('viewBox',`0 0 ${W} ${H.toFixed(0)}`);$('wm').innerHTML=o;if(!p){$('wm').setAttribute('aria-label','แผนที่ไม่มีพายุ');$('wx').textContent='กดชื่อพายุด้านบนเพื่อดูตัวอย่างเส้นทางของพายุที่ผ่านไปแล้ว';return}$('wm').setAttribute('aria-label',`แผนที่เส้นทางพายุ${s.name_th} ${th(p.t)} ห่างจันทบุรี ${Math.round(d)} กิโลเมตร`);
+ $('wm').setAttribute('viewBox',`0 0 ${W} ${H.toFixed(0)}`);$('wm').innerHTML=o;if(!p){$('wm').setAttribute('aria-label','แผนที่ไม่มีพายุ');$('wx').textContent='';return}$('wm').setAttribute('aria-label',`แผนที่เส้นทางพายุ${s.name_th} ${th(p.t)} ห่างจันทบุรี ${Math.round(d)} กิโลเมตร`);
  $('wn').textContent=kind(p)+(s.live?' ':' “')+s.name_th+(s.live?'':'”');$('wt').textContent=(p.f?'พยากรณ์สำหรับ ':'')+th(p.t);$('wd').textContent='ห่างตัวเมืองจันทบุรีราว '+(Math.round(d/10)*10).toLocaleString('en')+' กม.';$('ww').textContent=(p.kt?'ลมใกล้ศูนย์กลางสูงสุด '+Math.round(p.kt*1.852/5)*5+' กม./ชม.':'ลมต่ำกว่า 63 กม./ชม.')+(p.hpa?' ความกดอากาศ '+p.hpa+' hPa':'');$('wi').value=i;
- $('wx').textContent=s.live?'เส้นประและวงสีแดงคือเส้นทางพยากรณ์และวงที่คาดว่าศูนย์กลางพายุจะอยู่':'ตัวอย่างจากพายุจริงที่ผ่านไปแล้ว ไม่ใช่พายุตอนนี้ จุดใหญ่คือช่วงที่พายุแรงกว่า แต่ละจุดห่างกัน 6 ชั่วโมงเป็นส่วนใหญ่'}
+ $('wx').textContent='เส้นประและวงสีแดงคือเส้นทางพยากรณ์และวงที่คาดว่าศูนย์กลางพายุจะอยู่'}
 const stop=()=>{clearInterval(timer);timer=0;$('wp').textContent='เล่น'};
 $('wp').onclick=()=>{if(timer)return stop();const n=list[sel].points.length-1;if(i>=n-3)i=0;$('wp').textContent='หยุด';timer=setInterval(()=>{i=Math.min(n,i+1);draw();if(i>=n)stop()},250)};
 $('wi').oninput=e=>{stop();i=+e.target.value;draw()};$('ws').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();sel=+b.dataset.k;i=0;tabs()};
-fetch('storm_map.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{D=d;past=d.storms.sort((a,b)=>(b.name==='KALMAEGI')-(a.name==='KALMAEGI'));list=[NONE,...past];tabs();new ResizeObserver(()=>{if(Math.abs($('wm').clientWidth-W)>1)draw()}).observe($('wm'));live();setInterval(live,18e5)}).catch(e=>{console.warn(e);$('storm').hidden=true});
+fetch('storm_map.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{D=d;list=[NONE];tabs();new ResizeObserver(()=>{if(Math.abs($('wm').clientWidth-W)>1)draw()}).observe($('wm'));live();setInterval(live,18e5)}).catch(e=>{console.warn(e);$('storm').hidden=true});
 }
 </script></body></html>
