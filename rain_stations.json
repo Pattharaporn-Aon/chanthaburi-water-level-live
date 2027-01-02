@@ -1,0 +1,11 @@
+{
+  "133":     {"gauge": "Z13", "inside": true,  "agency": "สสน.", "name_th": "ทต.ตะเคียนทอง",        "lat": 12.9131, "lon": 102.0815},
+  "1080954": {"gauge": "Z13", "inside": true,  "agency": "ทน.",  "name_th": "บ้านคลองใหญ่",         "lat": 12.9722, "lon": 102.0577},
+  "1121265": {"gauge": "Z13", "inside": true,  "agency": "พพภ",  "name_th": "สะพานคลองจันทเขลม",   "lat": 13.0033, "lon": 102.0486},
+  "1047":    {"gauge": "Z13", "inside": true,  "agency": "ทน.",  "name_th": "บ้านจันตาแป๊ะ",         "lat": 13.0351, "lon": 102.1083},
+  "1045":    {"gauge": "Z13", "inside": true,  "agency": "ทน.",  "name_th": "บ้านว่านเหลือง",        "lat": 12.8093, "lon": 102.0720},
+  "1041":    {"gauge": "Z14", "inside": true,  "agency": "ทน.",  "name_th": "บ้านตะบกเตี้ย",         "lat": 12.8224, "lon": 102.2336},
+  "124":     {"gauge": "Z14", "inside": false, "agency": "สสน.", "name_th": "ทต.ปัถวี",              "lat": 12.7426, "lon": 102.2326},
+  "1317218": {"gauge": "Z14", "inside": false, "agency": "ชป.",  "name_th": "บ้านคลองตานี",         "lat": 12.8960, "lon": 102.2710},
+  "122":     {"gauge": "Z14", "inside": false, "agency": "สสน.", "name_th": "ทต.โป่งน้ำร้อน",        "lat": 12.9052, "lon": 102.2665}
+}

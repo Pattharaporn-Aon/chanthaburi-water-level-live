@@ -12,6 +12,7 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 - [x] Web page with the latest levels online: https://pattharaporn-aon.github.io/chanthaburi-water-level-live/site/
 - [x] Experimental 12 h forecast, online and on your own computer
 - [x] Calculated tide at the river mouth (Tha Chalaep)
+- [ ] Upstream rain as a model input (hourly values are being collected since 2027-01-01)
 - [ ] 24 h forecast (not reliable enough in the tests)
 
 ## Files
@@ -20,6 +21,8 @@ Fetches recent water levels for Chanthaburi town and two upstream gauges from Th
 |---|---|
 | `stations.json` | Station list and the range of plausible levels |
 | `src/fetch.py` | Fetches, checks and stores the levels |
+| `src/rain.py`, `rain_stations.json` | Collects hourly rain upstream of Z.13 and Z.14; not used by the models yet |
+| `data/rain/rain_YYYY-MM.csv` | Hourly rain (mm) as received, without quality control |
 | `src/forecast.py` | 12 h forecast; needs `numpy` |
 | `model/` | The trained models (numbers only) |
 | `data/forecasts/YYYY-MM.csv` | Every forecast, written once and never changed |
@@ -77,6 +80,6 @@ The test years hold only one flood above bank level, so no warning threshold has
 
 ## Data source
 
-Water levels come from [ThaiWater](https://www.thaiwater.net), Hydro-Informatics Institute (HII). Z.13 and Z.14 are Royal Irrigation Department stations. The tide constants were fitted to hourly levels of the [Marine Department](http://hydro.md.go.th/MD/Station?code=MD15) at Tha Chalaep, May 2019 to December 2026; the measured levels are not included here. The data belong to their owners.
+Water levels come from [ThaiWater](https://www.thaiwater.net), Hydro-Informatics Institute (HII). Z.13 and Z.14 are Royal Irrigation Department stations. Rain also comes from ThaiWater, from stations of HII, the Department of Water Resources, the Royal Irrigation Department and the Friends in Need (of "Pa") Volunteers Foundation. The tide constants were fitted to hourly levels of the [Marine Department](http://hydro.md.go.th/MD/Station?code=MD15) at Tha Chalaep, May 2019 to December 2026; the measured levels are not included here. The data belong to their owners.
 
 The forecasting study is kept separately in [chanthaburi-water-level-forecast](https://github.com/Pattharaporn-Aon/chanthaburi-water-level-forecast).
