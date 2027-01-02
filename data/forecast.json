@@ -1,7 +1,7 @@
 {
  "lead_h": 12,
  "bank_m": 3.25,
- "updated_at": "2027-01-02T11:43:18+07:00",
+ "updated_at": "2027-01-02T12:03:18+07:00",
  "forecasts": [
   {
    "issued_from": "2027-01-01 23:00",
@@ -134,6 +134,17 @@
    "z13_age_h": 4.0,
    "z14_age_h": 4.0,
    "made_at": "2027-01-02 11:07"
+  },
+  {
+   "issued_from": "2027-01-02 11:00",
+   "target": "2027-01-02 23:00",
+   "mean_m": 0.085,
+   "sd_m": 0.103,
+   "p_bank": 0.0,
+   "model": "dry_gauges",
+   "z13_age_h": 5.0,
+   "z14_age_h": 5.0,
+   "made_at": "2027-01-02 12:03"
   }
  ],
  "gauges": {
@@ -335,13 +346,6 @@
   ]
  },
  "checked": [
-  {
-   "target": "2026-12-26 12:00",
-   "mean_m": 1.357,
-   "sd_m": 0.103,
-   "measured_m": 1.435,
-   "stored": false
-  },
   {
    "target": "2026-12-26 13:00",
    "mean_m": 1.358,
@@ -1503,6 +1507,13 @@
    "sd_m": 0.102,
    "measured_m": 0.845,
    "stored": false
+  },
+  {
+   "target": "2027-01-02 11:00",
+   "mean_m": 0.78,
+   "sd_m": 0.101,
+   "measured_m": 0.745,
+   "stored": true
   }
  ]
 }
